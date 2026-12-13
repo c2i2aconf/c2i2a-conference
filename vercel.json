@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run ci"
+  "buildCommand": "npm run ci",
+  "crons": [
+    {
+      "path": "/internal/email-outbox/run",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }
