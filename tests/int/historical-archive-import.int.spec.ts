@@ -315,6 +315,11 @@ describe('historical archive imports', () => {
       collection: 'thematic-axes', where: { edition: { equals: second.editionId } },
       locale: 'en', fallbackLocale: false, sort: 'order', overrideAccess: false,
     })
+    const englishDetails = await payload.findByID({
+      collection: 'conference-details', id: details.id, locale: 'en', fallbackLocale: false, overrideAccess: false,
+    })
+    expect(englishDetails.contributionTypes?.map(({ label }) => label)).toContain('Research papers')
+    expect(englishDetails.registrationFees).toHaveLength(5)
     expect(englishAxes.docs[0]?.topics?.[0]?.label).toBe('Digital transformation of public and private organizations.')
     expect(children.sessions.docs).toHaveLength(0)
     expect(children.speakers.docs).toHaveLength(0)
@@ -512,7 +517,7 @@ describe('historical archive imports', () => {
       'Towards an Augmented Digital Ecosystem: Innovating, Protecting and Transforming Our Connected World',
     )
     expect(en2027Axes.docs[0]?.title).toBe('AI and Responsible Digital Transformation')
-    expect(en2027Details.docs[0]?.contributionTypes?.[0]?.label).toBe('Articles de recherche')
+    expect(en2027Details.docs[0]?.contributionTypes?.[0]?.label).toBe('Research papers')
   })
 
   afterAll(async () => {

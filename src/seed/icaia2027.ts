@@ -129,18 +129,20 @@ const thematicAxes = [
   },
 ]
 
+// English labels follow the English call for papers on Sciencesconf.
 const contributionTypes = [
-  { code: 'research-paper', label: 'Articles de recherche' },
-  { code: 'case-study', label: 'Études de cas et retours d’expérience' },
-  { code: 'systematic-review', label: 'Revues systématiques' },
-  { code: 'doctoral-communication', label: 'Communications doctorales' },
-  { code: 'poster', label: 'Posters' },
+  { code: 'research-paper', label: 'Articles de recherche', en: 'Research papers' },
+  { code: 'case-study', label: 'Études de cas et retours d’expérience', en: 'Case studies and experience reports' },
+  { code: 'systematic-review', label: 'Revues systématiques', en: 'Review papers' },
+  { code: 'doctoral-communication', label: 'Communications doctorales', en: 'Doctoral research contributions' },
+  { code: 'poster', label: 'Posters', en: 'Scientific posters' },
 ] as const
 
 const registrationFees = [
   {
     code: 'morocco-faculty-professional',
     label: 'Enseignants-chercheurs et professionnels au Maroc',
+    en: 'Faculty and professionals based in Morocco',
     amount: 1200,
     currency: 'MAD' as const,
     exempt: false,
@@ -148,6 +150,7 @@ const registrationFees = [
   {
     code: 'morocco-doctoral-student',
     label: 'Doctorants et étudiants au Maroc',
+    en: 'Doctoral candidates and students based in Morocco',
     amount: 600,
     currency: 'MAD' as const,
     exempt: false,
@@ -155,6 +158,7 @@ const registrationFees = [
   {
     code: 'foreign-onsite',
     label: 'Participants étrangers en présentiel',
+    en: 'International participants (on site)',
     amount: 150,
     currency: 'EUR' as const,
     exempt: false,
@@ -162,6 +166,7 @@ const registrationFees = [
   {
     code: 'remote',
     label: 'Participation à distance',
+    en: 'Remote participation',
     amount: 60,
     currency: 'EUR' as const,
     alternateAmount: 600,
@@ -171,6 +176,7 @@ const registrationFees = [
   {
     code: 'committee-invited-speaker',
     label: 'Membres des comités et conférenciers invités',
+    en: 'Committee members and invited speakers',
     exempt: true,
   },
 ] as const
@@ -464,7 +470,7 @@ async function importICAIA2027(
     partnerJournalSelection: true,
   }
   const detailsData = {
-    contributionTypes: contributionTypes.map((item) => ({ ...item })),
+    contributionTypes: contributionTypes.map(({ code, label }) => ({ code, label })),
     ...publishedPolicy,
     englishAbstractRequired: true,
     extendedAbstractMinWords: 800,
@@ -482,25 +488,42 @@ async function importICAIA2027(
     paymentRequired: true,
     paymentProofRequired: true,
     invitationLettersAvailable: true,
-    registrationFees: registrationFees.map((item) => ({ ...item })),
+    registrationFees: registrationFees.map(({ en: _en, ...item }) => ({ ...item })),
   }
   const detailsCreated = existingDetails.docs.length === 0
-  if (detailsCreated) {
-    await payload.create({
-      ...options,
-      collection: 'conference-details',
-      locale: 'fr',
-      data: { edition: edition.id, ...detailsData },
-    })
-  } else {
-    await payload.update({
-      ...options,
-      collection: 'conference-details',
-      id: existingDetails.docs[0].id,
-      locale: 'fr',
-      data: publishedPolicy,
-    })
-  }
+  const details = detailsCreated
+    ? await payload.create({
+        ...options,
+        collection: 'conference-details',
+        locale: 'fr',
+        data: { edition: edition.id, ...detailsData },
+      })
+    : await payload.update({
+        ...options,
+        collection: 'conference-details',
+        id: existingDetails.docs[0].id,
+        locale: 'fr',
+        data: publishedPolicy,
+      })
+  // English labels for the contribution types, matched by their stable code.
+  await payload.update({
+    ...options,
+    collection: 'conference-details',
+    id: details.id,
+    locale: 'en',
+    data: {
+      contributionTypes: (details.contributionTypes ?? []).map((row) => ({
+        id: row.id,
+        code: row.code,
+        label: contributionTypes.find(({ code }) => code === row.code)?.en ?? row.label,
+      })),
+      // Required localized labels must exist in English for the record to validate.
+      registrationFees: (details.registrationFees ?? []).map((row) => ({
+        ...row,
+        label: registrationFees.find(({ code }) => code === row.code)?.en ?? row.label,
+      })),
+    },
+  })
 
   // Committees and partners are created once; later edits in /admin are kept.
   let committeesCreated = 0
