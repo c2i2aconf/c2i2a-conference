@@ -157,6 +157,7 @@
     "title": "Inscription",
     "subtitle": "Modalités et inscription au colloque",
     "notOpen": "Les inscriptions en ligne ne sont pas encore ouvertes.",
+    "enquiries": "Pour toute question sur les inscriptions, écrivez à",
     "notOpenTitle": "Ouverture prochaine",
     "participation": "Participer au colloque",
     "feesSubtitle": "Catégories et tarifs officiels de cette édition",
@@ -267,6 +268,7 @@
     "subtitle": "Une question sur le colloque ? Écrivez-nous.",
     "email": "E-mail",
     "socials": "Réseaux sociaux",
+    "phone": "Téléphone",
     "organization": "Organisation",
     "socialsEmpty": "Les liens seront publiés prochainement."
   },

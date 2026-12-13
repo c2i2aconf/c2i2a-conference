@@ -98,6 +98,10 @@ npm run migrate:status
 
 Commit generated files in `src/migrations/`. Production builds use `npm run ci`, which applies pending migrations before `next build`. Do not run a newly generated initial migration against an existing unmanaged database whose tables already exist; use a clean production database or establish a migration baseline first.
 
+### Refresh the ICAIA 2027 edition
+
+After applying the contact-field migration to the intended CMS database, run `npm run seed:icaia2027` to import the official 2027 dates, tracks, organizers and contacts and close local intake. The command updates the 2027 records only and preserves existing conference policy and fees. Run the import before publishing the refreshed build so prerendered pages use the new content. Subsequent editorial changes can be made in `/admin`.
+
 ## Deployment
 
 The intended production topology is a Vercel project named `c2i2a-conference`, a new Neon production database, and a private Vercel Blob store.

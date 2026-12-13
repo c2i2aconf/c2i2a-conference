@@ -1,5 +1,13 @@
 # Progress Tracker — C2I2A / ICAIA Conference Platform
 
+## ICAIA 2027 public content refresh
+
+- [x] Imported the Sciencesconf calendar, 20–21 May 2027 edition dates, six localized tracks, four organizers and edition contact details. The targeted import reconciles legacy dates and tracks while preserving the existing conference policy and fees.
+- [x] Both local intake gates are closed. The registration page shows an enquiry address, and the contact page has the general phone and email.
+- [x] Generated Payload types and an additive contact-field migration. Verified the migration on the guarded test database and passed the 17 archive/import and workflow tests, lint, TypeScript, and the production build.
+- [x] Ran the 2027-only import on the guarded database and checked Home, Dates, Call for Papers, Contact, Registration, and Submission in both languages in Chromium. Both rendered intake pages were closed.
+- [ ] Apply the contact-field migration and run the 2027-only import in the approved deployment environment after confirming the Vercel project. Verify the Sciencesconf editorial and registration workflow before opening intake.
+
 ## Current phase
 
 **Foundation hardening + authoritative conference data integration**
@@ -68,9 +76,7 @@
 - [x] Quality verification: lint and TypeScript pass. Production build passes with Neon network access; its sandboxed attempt compiled but could not reach the configured normal database during prerender.
 - [ ] Full DB-backed integration/E2E execution awaits an owner-configured isolated `TEST_DATABASE_URL`; no normal database was used as a fallback.
 
-## In progress
-
-### Durable email outbox and retry delivery — 2026-09-13
+## Completed — durable email outbox and retry delivery — 2026-09-14
 
 - [x] Implemented one transactional Payload/Postgres outbox for registration confirmation, submission receipt, magic-link, final decision, and revision request notifications.
 - [x] Added encrypted immutable message snapshots, stable event/provider idempotency keys, six-attempt retry scheduling, `Retry-After`, 24-hour ambiguity quarantine, and send/cancel/expiry scrubbing.
@@ -80,7 +86,18 @@
 - [x] Generated Payload types and reviewed/applied additive migration `20260913_194745_email_outbox` only to guarded `TEST_DATABASE_URL`; no production migration or reset/fresh command was run.
 - [x] Targeted affected integration results: 53 tests passed across outbox, submission/outbox, registration, peer-review, revision/camera-ready, payment/invitation, and security suites. Test bootstrap clears inherited Resend credentials; transport tests use a fake key and injected HTTP mock.
 - [x] Final lint, TypeScript, `git diff --check`, and production build pass (39 static pages). Existing workflows and public UI were not redesigned.
-- [ ] Owner review and production secret/cron configuration remain required; no commit or push was performed.
+- [x] Owner review completed and the ticket was merged.
+- [ ] Production secret and cron configuration remain part of the Vercel deployment-pipeline ticket.
+
+## In progress
+
+### Vercel deployment pipeline — 2026-09-14
+
+- [x] Started on `fix/vercel-deployment-pipeline` with a deployment-only inspection scope.
+- [x] Marked the durable email-outbox ticket merged/completed.
+- [ ] Reconcile repository deployment configuration, migration behavior, environment requirements, and email-outbox scheduling.
+- [ ] Verify Vercel dashboard Git integration, deployment commit/status, environment scopes, resources, and cron history with owner-provided evidence.
+- [ ] Implement and verify the smallest safe repository-side fixes; do not run production migrations, commit, or push.
 
 ### ICAIA 2027 public content and minimum model — 2026-09-10
 

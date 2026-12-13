@@ -46,6 +46,14 @@ export default async function RegistrationPage({
             <div>
               <h2 className="text-xl font-bold">{t('notOpenTitle')}</h2>
               <p className="mt-1 text-muted-foreground">{t('notOpen')}</p>
+              {edition?.registrationContactEmail && (
+                <p className="mt-2 text-sm">
+                  {t('enquiries')}{' '}
+                  <a className="break-all underline" href={`mailto:${edition.registrationContactEmail}`}>
+                    {edition.registrationContactEmail}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         )}

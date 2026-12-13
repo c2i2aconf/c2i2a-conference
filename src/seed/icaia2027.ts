@@ -1,90 +1,125 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
+import { withPayloadTransaction } from '../lib/payload-transaction'
 import type { Edition } from '../payload-types'
 
-/**
- * Primary source: ICAIA'27 argumentaire/calendar supplied to the project.
- *
- * The argumentaire calendar gives 15 May 2027 while its cover/poster gives
- * 22 May 2027. Neither candidate is imported as the definitive conference
- * date or as an ImportantDate. The owner selected 15 May as the provisional
- * working date; both source candidates and the conflict note remain attached
- * to the edition until an authoritative organizer confirmation is available.
- *
- * The supplied source is French. Localized public fields intentionally rely
- * on Payload's French fallback for English requests rather than presenting an
- * unofficial translation as source-authored conference copy.
- */
+// Calendar, themes, organizers and contacts come from the current ICAIA'27 Sciencesconf site.
+// Since the public workflow still needs verification, the argumentaire remains the bootstrap
+// source for conference-details on fresh databases, and both local intake gates stay closed.
+const conferenceStart = '2027-05-20'
+const conferenceEnd = '2027-05-21'
 
 const importantDates = [
-  { date: '2026-09-01', label: 'Lancement de l’appel à communications', status: 'closed', order: 0 },
   {
-    date: '2026-12-15',
-    label: 'Date limite de soumission du résumé étendu',
-    status: 'upcoming',
-    order: 1,
+    date: '2026-12-01',
+    previousDate: '2026-09-01',
+    label: 'Lancement de l’appel à communications',
+    en: 'Call for Papers opens',
+    status: 'closed',
   },
   {
-    date: '2027-01-15',
+    date: '2027-02-01',
+    previousDate: '2026-12-15',
+    label: 'Date limite de soumission du résumé étendu',
+    en: 'Extended abstract submission deadline',
+  },
+  {
+    date: '2027-02-15',
+    previousDate: '2027-01-15',
     label: 'Notification d’acceptation du résumé',
-    status: 'upcoming',
-    order: 2,
+    en: 'Abstract acceptance notification',
   },
   {
     date: '2027-03-15',
     label: 'Date limite de soumission de l’article complet',
-    status: 'upcoming',
-    order: 3,
+    en: 'Full paper submission deadline',
   },
   {
-    date: '2027-04-05',
-    label: 'Retour des évaluations finales',
-    status: 'upcoming',
-    order: 4,
+    date: '2027-03-25',
+    previousDate: '2027-04-05',
+    previousLabel: 'Retour des évaluations finales',
+    label: 'Retour des évaluations et notification finale',
+    en: 'Review feedback and final notification',
   },
   {
-    date: '2027-04-20',
+    date: '2027-04-15',
+    previousDate: '2027-04-20',
     label: 'Date limite des versions finales corrigées',
-    status: 'upcoming',
-    order: 5,
+    en: 'Corrected final versions due',
   },
+  { date: '2027-04-30', label: 'Clôture des inscriptions', en: 'Registration deadline' },
+  { date: '2027-05-05', label: 'Publication du programme', en: 'Final programme publication' },
   {
-    date: '2027-04-30',
-    label: 'Clôture des inscriptions',
-    status: 'upcoming',
-    order: 6,
-  },
-  {
-    date: '2027-05-05',
-    label: 'Publication du programme',
-    status: 'upcoming',
-    order: 7,
+    date: conferenceStart,
+    endDate: conferenceEnd,
+    label: 'Colloque ICAIA’27',
+    en: 'ICAIA’27 conference',
   },
   {
     date: '2027-06-30',
     label: 'Soumission des versions étendues aux revues partenaires',
-    status: 'upcoming',
-    order: 8,
+    en: 'Extended versions due to partner journals',
   },
-] as const
+] satisfies {
+  date: string
+  previousDate?: string
+  previousLabel?: string
+  endDate?: string
+  label: string
+  en: string
+  status?: 'closed'
+}[]
 
 const thematicAxes = [
-  'IA responsable et transformation numérique',
-  'Confiance, éthique et sécurité des systèmes intelligents',
-  'Convergence des technologies émergentes : IA, IoT, Blockchain, 5G/6G et Cloud',
-  'IA et développement durable',
-  'Société numérique et inclusion',
-  'Gouvernance, régulation et modèles économiques de l’IA',
-  'Innovation, recherche et applications intelligentes',
-  'IA générative, modèles de fondation et agents autonomes',
-  'IA explicable, auditabilité et gouvernance adaptative des systèmes d’information',
-  'IA, éducation et EdTech',
-  'IA en santé et bien-être numérique',
-  'IA, finance, assurance et nouveaux modèles économiques',
-  'Villes intelligentes, mobilité et territoires connectés',
-  'Industrie 4.0/5.0, logistique et chaînes d’approvisionnement intelligentes',
-  'IA, langues et patrimoine, notamment les langues à faibles ressources',
-] as const
+  {
+    fr: 'IA et transformation numérique responsable',
+    en: 'AI and Responsible Digital Transformation',
+    descriptionFr:
+      'Transformation des organisations, génie logiciel assisté par IA, modèles génératifs et ingénierie des données.',
+    descriptionEn:
+      'Organizational transformation, AI-assisted software engineering, generative models and data engineering.',
+  },
+  {
+    fr: 'Confiance, éthique et sécurité des systèmes intelligents',
+    en: 'Trust, Ethics, and Security of Intelligent Systems',
+    descriptionFr:
+      'Cybersécurité, équité algorithmique, protection des données, explicabilité et auditabilité.',
+    descriptionEn:
+      'Cybersecurity, algorithmic fairness, data protection, explainability and auditability.',
+  },
+  {
+    fr: 'IA et développement durable : innover pour un avenir résilient',
+    en: 'AI and Sustainable Development: Innovation for a Resilient Future',
+    descriptionFr:
+      'IA frugale, gestion des ressources, agriculture durable, villes intelligentes et résilience des infrastructures.',
+    descriptionEn:
+      'Energy-efficient AI, resource management, sustainable agriculture, smart cities and infrastructure resilience.',
+  },
+  {
+    fr: 'Société numérique et inclusion : compétences, accessibilité et impact social',
+    en: 'Digital Society and Inclusion: Skills, Accessibility, and Social Impact',
+    descriptionFr:
+      'Accessibilité, compétences numériques, impact social et traitement des langues arabe et amazighe.',
+    descriptionEn:
+      'Accessibility, digital skills, social impact and language technologies for Arabic and Amazigh.',
+  },
+  {
+    fr: 'Gouvernance, réglementation et modèles économiques de l’IA',
+    en: 'Governance, Regulation, and Economic Models for AI',
+    descriptionFr:
+      'Conformité, responsabilité, souveraineté des données, modèles économiques et services financiers.',
+    descriptionEn:
+      'Compliance, accountability, data sovereignty, business models and financial services.',
+  },
+  {
+    fr: 'IA et technologies émergentes en génie civil et infrastructures durables',
+    en: 'AI and Emerging Technologies in Civil Engineering and Sustainable Infrastructure',
+    descriptionFr:
+      'Conception d’infrastructures, bâtiments connectés, surveillance et maintenance prédictive.',
+    descriptionEn:
+      'Infrastructure design, connected buildings, monitoring and predictive maintenance.',
+  },
+]
 
 const contributionTypes = [
   { code: 'research-paper', label: 'Articles de recherche' },
@@ -177,11 +212,20 @@ export type ICAIA2027SeedResult = {
 }
 
 export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResult> {
+  return withPayloadTransaction(payload, {}, (req) => importICAIA2027(payload, req))
+}
+
+async function importICAIA2027(
+  payload: Payload,
+  req: PayloadRequest,
+): Promise<ICAIA2027SeedResult> {
+  const options = { req, overrideAccess: true, depth: 0 } as const
+
   const existingEdition = await payload.find({
     collection: 'editions',
     locale: 'fr',
     fallbackLocale: false,
-    overrideAccess: true,
+    ...options,
     where: { year: { equals: 2027 } },
     limit: 1,
   })
@@ -192,22 +236,23 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
     editionNumber: 3,
     theme:
       'Vers un Écosystème Numérique Augmenté : Innover, Protéger et Transformer notre Monde Connecté',
-    startDate: '2027-05-15',
-    endDate: '2027-05-15',
-    conferenceDateStatus: 'provisional' as const,
-    conferenceDateCandidates: [
-      { date: '2027-05-15', source: 'Argumentaire — calendrier principal' },
-      { date: '2027-05-22', source: 'Argumentaire — couverture / affiche' },
-    ],
-    conferenceDateNote:
-      'Le calendrier principal de l’argumentaire indique le 15 mai 2027, tandis que la couverture / affiche indique le 22 mai 2027. Le 15 mai 2027 est utilisé comme date de travail dans l’attente d’une confirmation finale des organisateurs.',
+    startDate: conferenceStart,
+    endDate: conferenceEnd,
+    conferenceDateStatus: 'confirmed' as const,
+    conferenceDateCandidates: [],
+    conferenceDateNote: null,
     venue: 'HEEC Marrakech',
-    venueAddress: null,
-    venueMapUrl: null,
-    organizers: [{ name: 'HEEC Marrakech' }, { name: 'Université Cadi Ayyad' }],
-    contactEmail: 'icaia@heec.ma',
+    organizers: [
+      { name: 'HEEC Marrakech' },
+      { name: 'Université Cadi Ayyad' },
+      { name: 'ENSA Kénitra' },
+      { name: 'EST Kénitra' },
+    ],
+    contactEmail: 'icaia@eheec.ac.ma',
+    contactPhone: '+212 661 34 25 82',
+    registrationContactEmail: 'icaia27@eheec.ac.ma',
     description: richText(
-      'La troisième édition d’ICAIA, portée par HEEC Marrakech et l’Université Cadi Ayyad, est consacrée à la construction d’un écosystème numérique augmenté, innovant, sûr, responsable, durable et inclusif. Elle réunit recherche, retours d’expérience et travaux doctoraux autour des transformations liées à l’intelligence artificielle et aux technologies numériques convergentes.',
+      'La troisième édition d’ICAIA, organisée par HEEC Marrakech en collaboration avec l’Université Cadi Ayyad, l’ENSA Kénitra et l’EST Kénitra, est consacrée à la construction d’un écosystème numérique augmenté, innovant, sûr et durable. Son sous-thème porte sur l’harmonisation des technologies intelligentes dans un monde convergent.',
     ),
     submissionsEnabled: false,
     submissionDeadline: null,
@@ -221,7 +266,7 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
         collection: 'editions',
         locale: 'fr',
         draft: false,
-        overrideAccess: true,
+        ...options,
         data: { year: 2027, ...editionData },
       })
     : await payload.update({
@@ -229,72 +274,140 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
         id: existingEdition.docs[0].id,
         locale: 'fr',
         draft: false,
-        overrideAccess: true,
+        ...options,
         data: editionData,
       })
 
+  await payload.update({
+    ...options,
+    collection: 'editions',
+    id: edition.id,
+    locale: 'en',
+    draft: false,
+    data: {
+      title: 'Artificial Intelligence and Its Applications (ICAIA’27)',
+      theme:
+        'Towards an Augmented Digital Ecosystem: Innovating, Protecting and Transforming Our Connected World',
+      venue: editionData.venue,
+      conferenceDateNote: null,
+      contactPhone: editionData.contactPhone,
+      registrationContactEmail: editionData.registrationContactEmail,
+      description: richText(
+        'HEEC Marrakech, in collaboration with Cadi Ayyad University, ENSA Kenitra and EST Kenitra, is organizing the third edition of ICAIA. The conference explores how intelligent technologies can work together in a secure, inclusive and sustainable digital ecosystem.',
+      ),
+    },
+  })
+
+  const where = { edition: { equals: edition.id } }
+  const dates = await payload.find({
+    ...options,
+    collection: 'important-dates',
+    locale: 'fr',
+    fallbackLocale: false,
+    where,
+    pagination: false,
+    sort: 'id',
+  })
   let importantDatesCreated = 0
   let importantDatesUpdated = 0
-  for (const item of importantDates) {
-    const existing = await payload.find({
-      collection: 'important-dates',
-      overrideAccess: true,
-      where: { and: [{ edition: { equals: edition.id } }, { date: { equals: item.date } }] },
-      limit: 1,
+  for (const [order, item] of importantDates.entries()) {
+    const matchingDates = dates.docs.filter(({ date, label }) => {
+      const day = date.slice(0, 10)
+      return (
+        (label === item.label || label === item.previousLabel) &&
+        (day === item.date || day === item.previousDate)
+      )
     })
-    if (existing.docs[0]) {
-      await payload.update({
-        collection: 'important-dates',
-        id: existing.docs[0].id,
-        locale: 'fr',
-        overrideAccess: true,
-        data: item,
-      })
-      importantDatesUpdated++
-    } else {
-      await payload.create({
-        collection: 'important-dates',
-        locale: 'fr',
-        overrideAccess: true,
-        data: { edition: edition.id, ...item },
-      })
-      importantDatesCreated++
+    // Prefer the existing published-date record if the old and new versions both exist.
+    const existing =
+      matchingDates.find(({ date }) => date.startsWith(item.date)) ?? matchingDates[0]
+    const data = {
+      date: item.date,
+      endDate: item.endDate ?? null,
+      label: item.label,
+      status: item.status ?? 'upcoming',
+      order,
+    } as const
+    const record = existing
+      ? await payload.update({
+          ...options,
+          collection: 'important-dates',
+          id: existing.id,
+          locale: 'fr',
+          data,
+        })
+      : await payload.create({
+          ...options,
+          collection: 'important-dates',
+          locale: 'fr',
+          data: { edition: edition.id, ...data },
+        })
+    if (existing) importantDatesUpdated++
+    else importantDatesCreated++
+    await payload.update({
+      ...options,
+      collection: 'important-dates',
+      id: record.id,
+      locale: 'en',
+      data: { label: item.en },
+    })
+    for (const duplicate of matchingDates) {
+      if (duplicate.id !== record.id) {
+        await payload.delete({ ...options, collection: 'important-dates', id: duplicate.id })
+      }
     }
   }
 
+  const axes = await payload.find({
+    ...options,
+    collection: 'thematic-axes',
+    locale: 'fr',
+    fallbackLocale: false,
+    where,
+    pagination: false,
+    sort: 'id',
+  })
   let thematicAxesCreated = 0
   let thematicAxesUpdated = 0
   for (const [index, title] of thematicAxes.entries()) {
     const code = `AXE-${String(index + 1).padStart(2, '0')}`
-    const existing = await payload.find({
+    const existing = axes.docs.find((axis) => axis.code === code)
+    const data = { code, title: title.fr, description: title.descriptionFr, order: index + 1 }
+    const record = existing
+      ? await payload.update({
+          ...options,
+          collection: 'thematic-axes',
+          id: existing.id,
+          locale: 'fr',
+          data,
+        })
+      : await payload.create({
+          ...options,
+          collection: 'thematic-axes',
+          locale: 'fr',
+          data: { edition: edition.id, ...data },
+        })
+    if (existing) thematicAxesUpdated++
+    else thematicAxesCreated++
+    await payload.update({
+      ...options,
       collection: 'thematic-axes',
-      overrideAccess: true,
-      where: { and: [{ edition: { equals: edition.id } }, { code: { equals: code } }] },
-      limit: 1,
+      id: record.id,
+      locale: 'en',
+      data: { title: title.en, description: title.descriptionEn },
     })
-    if (existing.docs[0]) {
-      await payload.update({
-        collection: 'thematic-axes',
-        id: existing.docs[0].id,
-        locale: 'fr',
-        overrideAccess: true,
-        data: { code, title, order: index + 1 },
-      })
-      thematicAxesUpdated++
-    } else {
-      await payload.create({
-        collection: 'thematic-axes',
-        locale: 'fr',
-        overrideAccess: true,
-        data: { edition: edition.id, code, title, order: index + 1 },
-      })
-      thematicAxesCreated++
+  }
+
+  // AXE-07 through AXE-15 were keys reserved by the original 2027 argumentaire import.
+  for (const axis of axes.docs) {
+    if (/^AXE-(0[7-9]|1[0-5])$/.test(axis.code)) {
+      await payload.delete({ ...options, collection: 'thematic-axes', id: axis.id })
     }
   }
 
   const existingDetails = await payload.find({
     collection: 'conference-details',
-    overrideAccess: true,
+    ...options,
     where: { edition: { equals: edition.id } },
     limit: 1,
   })
@@ -312,9 +425,7 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
     reviewersPerSubmission: 2,
     thirdReviewerOnDisagreement: true,
     decisionOutcomes: ['acceptance', 'conditional-revision', 'rejection'] as (
-      | 'acceptance'
-      | 'conditional-revision'
-      | 'rejection'
+      'acceptance' | 'conditional-revision' | 'rejection'
     )[],
     anonymizedReportsReturned: true,
     isbnProceedings: true,
@@ -324,19 +435,12 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
     invitationLettersAvailable: true,
     registrationFees: registrationFees.map((item) => ({ ...item })),
   }
-  if (existingDetails.docs[0]) {
-    await payload.update({
-      collection: 'conference-details',
-      id: existingDetails.docs[0].id,
-      locale: 'fr',
-      overrideAccess: true,
-      data: detailsData,
-    })
-  } else {
+  const detailsCreated = existingDetails.docs.length === 0
+  if (detailsCreated) {
     await payload.create({
+      ...options,
       collection: 'conference-details',
       locale: 'fr',
-      overrideAccess: true,
       data: { edition: edition.id, ...detailsData },
     })
   }
@@ -348,6 +452,6 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
     importantDatesUpdated,
     thematicAxesCreated,
     thematicAxesUpdated,
-    detailsCreated: existingDetails.docs.length === 0,
+    detailsCreated,
   }
 }

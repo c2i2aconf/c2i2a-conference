@@ -6,6 +6,7 @@ import * as migration_20260911_141111_revision_camera_ready_workflow from './202
 import * as migration_20260912_115433_registration_payment_invitations from './20260912_115433_registration_payment_invitations';
 import * as migration_20260913_194745_email_outbox from './20260913_194745_email_outbox';
 import * as migration_20260914_101006_email_outbox_token_marker from './20260914_101006_email_outbox_token_marker';
+import * as migration_20261213_220552_icaia_2027_contact from './20261213_220552_icaia_2027_contact';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20260914_101006_email_outbox_token_marker.up,
     down: migration_20260914_101006_email_outbox_token_marker.down,
-    name: '20260914_101006_email_outbox_token_marker'
+    name: '20260914_101006_email_outbox_token_marker',
+  },
+  {
+    up: migration_20261213_220552_icaia_2027_contact.up,
+    down: migration_20261213_220552_icaia_2027_contact.down,
+    name: '20261213_220552_icaia_2027_contact'
   },
 ];

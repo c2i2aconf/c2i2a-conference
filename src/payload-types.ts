@@ -309,6 +309,14 @@ export interface Edition {
    * Edition-specific public contact address.
    */
   contactEmail?: string | null;
+  /**
+   * Public conference phone number, preferably in international format.
+   */
+  contactPhone?: string | null;
+  /**
+   * Public contact for registration enquiries.
+   */
+  registrationContactEmail?: string | null;
   bannerImage?: (number | null) | Media;
   /**
    * Official poster (call for papers)
@@ -1236,6 +1244,8 @@ export interface EditionsSelect<T extends boolean = true> {
         id?: T;
       };
   contactEmail?: T;
+  contactPhone?: T;
+  registrationContactEmail?: T;
   bannerImage?: T;
   posterImage?: T;
   submissionsEnabled?: T;

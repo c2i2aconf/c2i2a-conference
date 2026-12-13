@@ -157,6 +157,7 @@
     "title": "Registration",
     "subtitle": "Conference participation and registration details",
     "notOpen": "Online registration is not open yet.",
+    "enquiries": "For registration enquiries, email",
     "notOpenTitle": "Opening soon",
     "participation": "Attend the conference",
     "feesSubtitle": "Official categories and fees for this edition",
@@ -267,6 +268,7 @@
     "subtitle": "A question about the conference? Write to us.",
     "email": "Email",
     "socials": "Social networks",
+    "phone": "Phone",
     "organization": "Organization",
     "socialsEmpty": "Links will be published soon."
   },
@@ -317,9 +319,9 @@
   "callForPapers": {
     "title": "Call for papers",
     "subtitle": "Themes, contributions, and requirements for this edition",
-    "axes": "Thematic axes",
+    "axes": "Thematic tracks",
     "scope": "Scientific scope",
-    "axesCount": "{count} research and application axes",
+    "axesCount": "{count} research and application tracks",
     "guidelines": "Author guidelines",
     "requirementsTitle": "Prepare a contribution",
     "requirementsSubtitle": "Formats, languages, review, and publication requirements from the edition's official information",

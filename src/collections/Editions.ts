@@ -171,6 +171,18 @@ export const Editions: CollectionConfig = {
       admin: { description: 'Edition-specific public contact address.' },
     },
     {
+      name: 'contactPhone',
+      type: 'text',
+      localized: true,
+      admin: { description: 'Public conference phone number, preferably in international format.' },
+    },
+    {
+      name: 'registrationContactEmail',
+      type: 'email',
+      localized: true,
+      admin: { description: 'Public contact for registration enquiries.' },
+    },
+    {
       name: 'bannerImage',
       type: 'upload',
       relationTo: 'media',
