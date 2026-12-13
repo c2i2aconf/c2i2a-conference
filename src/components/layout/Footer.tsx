@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { getTranslations, getLocale } from 'next-intl/server'
-import { Mail, MapPin } from 'lucide-react'
+import { Mail, MapPin, Phone } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
 import { getLiveEdition, getNavigationPages, getSiteSettings } from '@/lib/queries'
@@ -127,6 +127,17 @@ export async function Footer() {
                 >
                   <Mail className="h-4 w-4 shrink-0" />
                   {contactEmail}
+                </a>
+              </li>
+            ) : null}
+            {edition?.contactPhone ? (
+              <li>
+                <a
+                  href={`tel:${edition.contactPhone.replace(/[^+\d]/g, '')}`}
+                  className="flex items-center gap-2 transition-colors hover:text-accent"
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  {edition.contactPhone}
                 </a>
               </li>
             ) : null}

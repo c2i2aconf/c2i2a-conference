@@ -111,7 +111,7 @@ export default async function HomePage({ params }: Props) {
           </p>
         </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="font-display max-w-5xl text-5xl font-bold tracking-tight text-balance text-white sm:text-7xl lg:text-8xl">
+          <h1 className="font-display max-w-5xl text-4xl leading-tight font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
             {edition?.title || settings?.siteName || 'C2I2A'}
           </h1>
         </Reveal>
@@ -181,7 +181,7 @@ export default async function HomePage({ params }: Props) {
         )}
         {edition?.conferenceDateStatus !== 'unresolved' && edition?.startDate && (
           <Reveal delay={0.5} className="mt-10">
-            <Countdown target={edition.startDate} />
+            <Countdown target={edition.startDate} calendarDay />
           </Reveal>
         )}
       </section>
