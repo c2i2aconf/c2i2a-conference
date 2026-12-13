@@ -3,6 +3,15 @@ import { APIError, type CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrEditor, publishedOrAdminEditor } from '../access'
 import { revalidateSiteAfterChange, revalidateSiteAfterDelete } from '../hooks/revalidateSite'
 
+function validateHttpsUrl(value: unknown): true | string {
+  if (value === null || value === undefined || value === '') return true
+  try {
+    return new URL(String(value)).protocol === 'https:' ? true : 'Use a full https:// link.'
+  } catch {
+    return 'Use a full https:// link.'
+  }
+}
+
 /**
  * A conference edition (one per year: C2I2A 2024, 2025, 2026…).
  * Everything (sessions, speakers, sponsors…) is linked to an edition.
@@ -183,6 +192,48 @@ export const Editions: CollectionConfig = {
       admin: { description: 'Public contact for registration enquiries.' },
     },
     {
+      type: 'collapsible',
+      label: 'Official submission and registration links',
+      admin: {
+        description:
+          'Used while the local forms are switched off, for example when an edition takes submissions and registrations on Sciencesconf. Buttons and pages point visitors here instead of showing a closed form.',
+      },
+      fields: [
+        {
+          name: 'externalSubmissionUrl',
+          type: 'text',
+          localized: true,
+          validate: validateHttpsUrl,
+          admin: { description: 'Where authors submit (for example the Sciencesconf deposit page in this language).' },
+        },
+        {
+          name: 'submissionInstructions',
+          type: 'textarea',
+          localized: true,
+          admin: { description: 'Short instructions shown on the Submission page, such as an email alternative.' },
+        },
+        {
+          name: 'externalRegistrationUrl',
+          type: 'text',
+          localized: true,
+          validate: validateHttpsUrl,
+          admin: { description: 'Where participants register or read the official registration instructions.' },
+        },
+        {
+          name: 'registrationInstructions',
+          type: 'textarea',
+          localized: true,
+          admin: { description: 'Short instructions shown on the Registration page.' },
+        },
+        {
+          name: 'showRegistrationFees',
+          type: 'checkbox',
+          defaultValue: true,
+          admin: { description: 'Show the fee table from the conference details on the Registration page.' },
+        },
+      ],
+    },
+    {
       name: 'bannerImage',
       type: 'upload',
       relationTo: 'media',
@@ -231,6 +282,18 @@ export const Editions: CollectionConfig = {
       name: 'description',
       type: 'richText',
       localized: true,
+    },
+    {
+      name: 'centralQuestion',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'The central research question shown on the Call for papers page.' },
+    },
+    {
+      name: 'objectives',
+      type: 'array',
+      admin: { description: 'Conference objectives shown on the Call for papers page.' },
+      fields: [{ name: 'text', type: 'textarea', required: true, localized: true }],
     },
     {
       name: 'editionStatus',

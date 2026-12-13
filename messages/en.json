@@ -121,6 +121,12 @@
       "silver": "Silver",
       "bronze": "Bronze",
       "partner": "Partner"
+    },
+    "types": {
+      "organization": "Partner institutions",
+      "research-unit": "Research units",
+      "laboratory": "Partner laboratories",
+      "journal": "Partner journals"
     }
   },
   "committees": {
@@ -179,7 +185,9 @@
       "no_live_edition": "Registrations are not open.",
       "missing_fields": "Complete every required field.",
       "server_error": "An error occurred."
-    }
+    },
+    "externalTitle": "Register on the official conference platform",
+    "externalCta": "Go to registration"
   },
   "submission": {
     "title": "New submission",
@@ -247,7 +255,9 @@
         "already_submitted": "A file has already been submitted for this stage.",
         "server_error": "The upload could not be saved. Please try again later."
       }
-    }
+    },
+    "externalTitle": "Submit on the official conference platform",
+    "externalCta": "Submit my contribution"
   },
   "about": {
     "title": "Conference description",
@@ -344,11 +354,20 @@
     "registrationRequired": "Registration is required to participate.",
     "paymentProof": "Proof of payment is required.",
     "invitationLetters": "An invitation letter may be issued.",
-    "languages": { "fr": "French", "en": "English", "ar": "Arabic" },
+    "languages": {
+      "fr": "French",
+      "en": "English",
+      "ar": "Arabic"
+    },
     "outcomes": {
       "acceptance": "acceptance",
       "conditional-revision": "conditional revision",
       "rejection": "rejection"
-    }
+    },
+    "centralQuestion": "Central question",
+    "objectives": "Conference objectives",
+    "topics": "Topics",
+    "submitCta": "Submit a contribution",
+    "datesCta": "See the key dates"
   }
 }

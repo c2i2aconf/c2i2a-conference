@@ -1,10 +1,13 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { BookOpenCheck, FileCheck2, Languages, ScrollText } from 'lucide-react'
+import { BookOpenCheck, ExternalLink, FileCheck2, Languages, ScrollText, Target } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { PageHero } from '@/components/sections/PageHero'
 import { SectionHeading } from '@/components/sections/SectionHeading'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Link } from '@/i18n/navigation'
+import { isSubmissionWindowOpen } from '@/lib/workflow-policy'
 import { getConferenceDetails, getLiveEdition, getThematicAxes } from '@/lib/queries'
 
 export const revalidate = 3600
@@ -37,11 +40,66 @@ export default async function CallForPapersPage({
 
   const languages = details?.submissionLanguages?.map((language) => t(`languages.${language}`))
   const outcomes = details?.decisionOutcomes?.map((outcome) => t(`outcomes.${outcome}`))
+  const localSubmissionOpen = isSubmissionWindowOpen(edition)
+  const externalSubmissionUrl = localSubmissionOpen ? null : edition?.externalSubmissionUrl
+  const objectives = edition?.objectives ?? []
 
   return (
     <>
       <PageHero title={t('title')} subtitle={edition?.theme || t('subtitle')} />
       <div className="container space-y-20 section-pad">
+        {(edition?.centralQuestion || objectives.length > 0 || localSubmissionOpen || externalSubmissionUrl) && (
+          <section className="grid gap-8 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+              {edition?.centralQuestion && (
+                <figure className="rounded-2xl bg-primary p-7 text-primary-foreground shadow-lg">
+                  <figcaption className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+                    {t('centralQuestion')}
+                  </figcaption>
+                  <blockquote className="font-display mt-3 text-xl leading-relaxed text-pretty sm:text-2xl">
+                    {edition.centralQuestion}
+                  </blockquote>
+                </figure>
+              )}
+              {(localSubmissionOpen || externalSubmissionUrl) && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {externalSubmissionUrl ? (
+                    <Button asChild size="lg">
+                      <a href={externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
+                        {t('submitCta')}
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button asChild size="lg">
+                      <Link href="/submission">{t('submitCta')}</Link>
+                    </Button>
+                  )}
+                  <Button asChild size="lg" variant="outline">
+                    <Link href="/dates">{t('datesCta')}</Link>
+                  </Button>
+                </div>
+              )}
+            </div>
+            {objectives.length > 0 && (
+              <div className="lg:col-span-2">
+                <h2 className="flex items-center gap-2 text-lg font-bold">
+                  <Target className="h-5 w-5 text-accent" />
+                  {t('objectives')}
+                </h2>
+                <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                  {objectives.map((objective) => (
+                    <li key={objective.id ?? objective.text} className="flex gap-2">
+                      <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                      {objective.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
         {axes.length > 0 && (
           <section>
             <SectionHeading
@@ -50,7 +108,7 @@ export default async function CallForPapersPage({
               title={t('axes')}
               subtitle={t('axesCount', { count: axes.length })}
             />
-            <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ol className="mt-10 grid gap-4 md:grid-cols-2">
               {axes.map((axis, index) => (
                 <li key={axis.id}>
                   <Card className="academic-card h-full border-t-4 border-t-primary py-0 transition-transform hover:-translate-y-0.5">
@@ -65,6 +123,13 @@ export default async function CallForPapersPage({
                         <h3 className="mt-1 font-semibold leading-snug">{axis.title}</h3>
                         {axis.description && (
                           <p className="mt-2 text-sm text-muted-foreground">{axis.description}</p>
+                        )}
+                        {axis.topics && axis.topics.length > 0 && (
+                          <ul aria-label={t('topics')} className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-accent">
+                            {axis.topics.map((topic) => (
+                              <li key={topic.id ?? topic.label}>{topic.label}</li>
+                            ))}
+                          </ul>
                         )}
                       </div>
                     </CardContent>

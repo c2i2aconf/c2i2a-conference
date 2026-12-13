@@ -317,6 +317,26 @@ export interface Edition {
    * Public contact for registration enquiries.
    */
   registrationContactEmail?: string | null;
+  /**
+   * Where authors submit (for example the Sciencesconf deposit page in this language).
+   */
+  externalSubmissionUrl?: string | null;
+  /**
+   * Short instructions shown on the Submission page, such as an email alternative.
+   */
+  submissionInstructions?: string | null;
+  /**
+   * Where participants register or read the official registration instructions.
+   */
+  externalRegistrationUrl?: string | null;
+  /**
+   * Short instructions shown on the Registration page.
+   */
+  registrationInstructions?: string | null;
+  /**
+   * Show the fee table from the conference details on the Registration page.
+   */
+  showRegistrationFees?: boolean | null;
   bannerImage?: (number | null) | Media;
   /**
    * Official poster (call for papers)
@@ -349,6 +369,19 @@ export interface Edition {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * The central research question shown on the Call for papers page.
+   */
+  centralQuestion?: string | null;
+  /**
+   * Conference objectives shown on the Call for papers page.
+   */
+  objectives?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   editionStatus: 'draft' | 'live' | 'archived';
   updatedAt: string;
   createdAt: string;
@@ -705,6 +738,15 @@ export interface ThematicAx {
   code: string;
   title: string;
   description?: string | null;
+  /**
+   * Detailed topics covered by this track, in display order.
+   */
+  topics?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   order: number;
   updatedAt: string;
   createdAt: string;
@@ -796,7 +838,7 @@ export interface Sponsor {
   name: string;
   logo?: (number | null) | Media;
   tier: 'platinum' | 'gold' | 'silver' | 'bronze' | 'partner';
-  partnerType?: ('organization' | 'journal') | null;
+  partnerType?: ('organization' | 'research-unit' | 'laboratory' | 'journal') | null;
   partnerScope?: ('national' | 'international') | null;
   website?: string | null;
   description?: string | null;
@@ -1246,12 +1288,24 @@ export interface EditionsSelect<T extends boolean = true> {
   contactEmail?: T;
   contactPhone?: T;
   registrationContactEmail?: T;
+  externalSubmissionUrl?: T;
+  submissionInstructions?: T;
+  externalRegistrationUrl?: T;
+  registrationInstructions?: T;
+  showRegistrationFees?: T;
   bannerImage?: T;
   posterImage?: T;
   submissionsEnabled?: T;
   registrationEnabled?: T;
   submissionDeadline?: T;
   description?: T;
+  centralQuestion?: T;
+  objectives?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   editionStatus?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1266,6 +1320,12 @@ export interface ThematicAxesSelect<T extends boolean = true> {
   code?: T;
   title?: T;
   description?: T;
+  topics?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
   order?: T;
   updatedAt?: T;
   createdAt?: T;

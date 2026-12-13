@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Image from 'next/image'
-import { ArrowRight, BookOpen, Building2, Layers3, LockKeyhole, MapPin } from 'lucide-react'
+import { ArrowRight, BookOpen, Building2, ExternalLink, Layers3, LockKeyhole, MapPin } from 'lucide-react'
 import React from 'react'
 import type { Metadata } from 'next'
 
@@ -156,6 +156,19 @@ export default async function HomePage({ params }: Props) {
                   <Link href="/registration">{t('common.register')}</Link>
                 </Button>
               )}
+              {!edition.submissionsEnabled && edition.externalSubmissionUrl && (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                >
+                  <a href={edition.externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
+                    {t('common.submit')}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              )}
               {edition.submissionsEnabled && (
                 <Button
                   asChild
@@ -173,7 +186,9 @@ export default async function HomePage({ params }: Props) {
                   variant="outline"
                   className="border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 >
-                  <Link href="/registration">{t('home.registrationDetailsCta')}</Link>
+                  <Link href="/registration">
+                    {edition.externalRegistrationUrl ? t('common.register') : t('home.registrationDetailsCta')}
+                  </Link>
                 </Button>
               )}
             </div>

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
-import { LockKeyhole } from 'lucide-react'
+import { ExternalLink, LockKeyhole } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import configPromise from '@payload-config'
@@ -50,7 +50,24 @@ export default async function SubmissionPage({
       <PageHero title={t('title')} subtitle={t('cfp')} />
 
       <section className="container py-16 md:py-24">
-        {!submissionsOpen ? (
+        {!submissionsOpen && edition?.externalSubmissionUrl ? (
+          <Card className="mx-auto max-w-xl text-center">
+            <CardHeader>
+              <CardTitle>{t('externalTitle')}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5 text-muted-foreground">
+              {edition.submissionInstructions && (
+                <p className="whitespace-pre-line">{edition.submissionInstructions}</p>
+              )}
+              <Button asChild>
+                <a href={edition.externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
+                  {t('externalCta')}
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : !submissionsOpen ? (
           <Card className="mx-auto max-w-xl text-center">
             <CardHeader>
               <CardTitle>{t('closedTitle')}</CardTitle>

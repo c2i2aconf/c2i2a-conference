@@ -1,9 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Metadata } from 'next'
-import { CheckCircle2, LockKeyhole, Ticket } from 'lucide-react'
+import { CheckCircle2, ExternalLink, LockKeyhole, Ticket } from 'lucide-react'
 
 import { RegistrationForm } from '@/components/sections/RegistrationForm'
 import { PageHero } from '@/components/sections/PageHero'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { getConferenceDetails, getLiveEdition } from '@/lib/queries'
 import { SectionHeading } from '@/components/sections/SectionHeading'
@@ -33,12 +34,42 @@ export default async function RegistrationPage({
   const t = await getTranslations({ locale, namespace: 'registration' })
   const edition = await getLiveEdition(locale)
   const details = edition ? await getConferenceDetails(edition.id, locale) : null
+  const externalRegistrationUrl = edition?.registrationEnabled ? null : edition?.externalRegistrationUrl
+  const showFees = edition?.showRegistrationFees !== false
 
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
       <section className="container section-pad">
-        {!edition?.registrationEnabled && (
+        {externalRegistrationUrl ? (
+          <div className="academic-card mx-auto mb-12 flex max-w-4xl flex-col items-start gap-5 border-l-4 border-l-primary p-6 sm:flex-row sm:items-center">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Ticket className="h-5 w-5" />
+            </span>
+            <div className="flex-1">
+              <h2 className="text-xl font-bold">{t('externalTitle')}</h2>
+              {edition?.registrationInstructions && (
+                <p className="mt-1 whitespace-pre-line text-muted-foreground">
+                  {edition.registrationInstructions}
+                </p>
+              )}
+              {edition?.registrationContactEmail && (
+                <p className="mt-2 text-sm">
+                  {t('enquiries')}{' '}
+                  <a className="break-all underline" href={`mailto:${edition.registrationContactEmail}`}>
+                    {edition.registrationContactEmail}
+                  </a>
+                </p>
+              )}
+              <Button asChild className="mt-4">
+                <a href={externalRegistrationUrl} target="_blank" rel="noopener noreferrer">
+                  {t('externalCta')}
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </Button>
+            </div>
+          </div>
+        ) : !edition?.registrationEnabled ? (
           <div className="academic-card mx-auto mb-12 flex max-w-4xl flex-col items-start gap-5 border-l-4 border-l-accent p-6 sm:flex-row sm:items-center">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-foreground dark:text-accent">
               <LockKeyhole className="h-5 w-5" />
@@ -56,8 +87,8 @@ export default async function RegistrationPage({
               )}
             </div>
           </div>
-        )}
-        {details?.registrationFees?.length ? (
+        ) : null}
+        {showFees && details?.registrationFees?.length ? (
           <div className="mx-auto mb-10 max-w-5xl">
             <SectionHeading
               align="left"
