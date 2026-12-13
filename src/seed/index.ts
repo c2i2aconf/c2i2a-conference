@@ -21,7 +21,8 @@ const seedCurrentEdition = async (payload: Awaited<ReturnType<typeof getPayload>
     `  ✓ ICAIA 2027 (${result.editionCreated ? 'created' : 'updated'}; ` +
       `${result.importantDatesCreated + result.importantDatesUpdated} dates, ` +
       `${result.thematicAxesCreated + result.thematicAxesUpdated} thematic tracks, ` +
-      `${result.detailsCreated ? 'created' : 'kept'} conference details)`,
+      `${result.detailsCreated ? 'created' : 'updated policy on'} conference details, ` +
+      `${result.committeesCreated} committees and ${result.partnersCreated} partners created)`,
   )
 }
 

@@ -1,6 +1,6 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    ALTER TYPE "public"."enum_sponsors_partner_type" ADD VALUE 'research-unit' BEFORE 'journal';
   ALTER TYPE "public"."enum_sponsors_partner_type" ADD VALUE 'laboratory' BEFORE 'journal';
@@ -56,6 +56,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_editions_v_locales" ADD COLUMN "version_external_registration_url" varchar;
   ALTER TABLE "_editions_v_locales" ADD COLUMN "version_registration_instructions" varchar;
   ALTER TABLE "_editions_v_locales" ADD COLUMN "version_central_question" varchar;
+  ALTER TABLE "conference_details" ADD COLUMN "partner_journal_selection" boolean DEFAULT false;
   ALTER TABLE "editions_objectives" ADD CONSTRAINT "editions_objectives_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."editions"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "editions_objectives_locales" ADD CONSTRAINT "editions_objectives_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."editions_objectives"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_editions_v_version_objectives" ADD CONSTRAINT "_editions_v_version_objectives_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_editions_v"("id") ON DELETE cascade ON UPDATE no action;
@@ -73,7 +74,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "thematic_axes_topics_locales_locale_parent_id_unique" ON "thematic_axes_topics_locales" USING btree ("_locale","_parent_id");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "editions_objectives" CASCADE;
   DROP TABLE "editions_objectives_locales" CASCADE;
@@ -98,5 +99,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   ALTER TABLE "_editions_v_locales" DROP COLUMN "version_submission_instructions";
   ALTER TABLE "_editions_v_locales" DROP COLUMN "version_external_registration_url";
   ALTER TABLE "_editions_v_locales" DROP COLUMN "version_registration_instructions";
-  ALTER TABLE "_editions_v_locales" DROP COLUMN "version_central_question";`)
+  ALTER TABLE "_editions_v_locales" DROP COLUMN "version_central_question";
+  ALTER TABLE "conference_details" DROP COLUMN "partner_journal_selection";`)
 }

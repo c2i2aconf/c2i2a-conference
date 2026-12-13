@@ -368,6 +368,8 @@
     "objectives": "Objectifs du colloque",
     "topics": "Thématiques",
     "submitCta": "Soumettre une contribution",
-    "datesCta": "Voir les dates importantes"
+    "datesCta": "Voir les dates importantes",
+    "fullPaperMax": "Article complet : {max} pages maximum",
+    "partnerJournalSelection": "Les contributions de grande qualité pourront être sélectionnées pour une éventuelle publication dans des revues partenaires, sous réserve de leurs politiques éditoriales et de leurs procédures d’évaluation."
   }
 }

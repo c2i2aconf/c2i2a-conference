@@ -231,6 +231,10 @@ export interface ConferenceDetail {
   decisionOutcomes?: ('acceptance' | 'conditional-revision' | 'rejection')[] | null;
   anonymizedReportsReturned?: boolean | null;
   isbnProceedings?: boolean | null;
+  /**
+   * Say that selected papers may be proposed to partner journals, subject to each journal’s own review.
+   */
+  partnerJournalSelection?: boolean | null;
   registrationRequired?: boolean | null;
   paymentRequired?: boolean | null;
   paymentProofRequired?: boolean | null;
@@ -1357,6 +1361,7 @@ export interface ConferenceDetailsSelect<T extends boolean = true> {
   decisionOutcomes?: T;
   anonymizedReportsReturned?: T;
   isbnProceedings?: T;
+  partnerJournalSelection?: T;
   registrationRequired?: T;
   paymentRequired?: T;
   paymentProofRequired?: T;

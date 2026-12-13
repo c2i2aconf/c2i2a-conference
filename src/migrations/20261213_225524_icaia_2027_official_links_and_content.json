@@ -7931,6 +7931,13 @@
           "notNull": false,
           "default": false
         },
+        "partner_journal_selection": {
+          "name": "partner_journal_selection",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "registration_required": {
           "name": "registration_required",
           "type": "boolean",
@@ -12185,6 +12192,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "418d60ba-b41e-4246-9c0c-c7605d465424",
+  "id": "23ddd6a0-2f36-4ea2-ba1c-d7aec7149752",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

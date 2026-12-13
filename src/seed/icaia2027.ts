@@ -2,6 +2,14 @@ import type { Payload, PayloadRequest } from 'payload'
 
 import { withPayloadTransaction } from '../lib/payload-transaction'
 import type { Edition } from '../payload-types'
+import {
+  centralQuestion,
+  committees,
+  objectives,
+  officialLinks,
+  partners,
+  trackTopics,
+} from './icaia2027-content'
 
 // Calendar, themes, organizers and contacts come from the current ICAIA'27 Sciencesconf site.
 // Since the public workflow still needs verification, the argumentaire remains the bootstrap
@@ -209,6 +217,8 @@ export type ICAIA2027SeedResult = {
   thematicAxesCreated: number
   thematicAxesUpdated: number
   detailsCreated: boolean
+  committeesCreated: number
+  partnersCreated: number
 }
 
 export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResult> {
@@ -254,6 +264,14 @@ async function importICAIA2027(
     description: richText(
       'La troisième édition d’ICAIA, organisée par HEEC Marrakech en collaboration avec l’Université Cadi Ayyad, l’ENSA Kénitra et l’EST Kénitra, est consacrée à la construction d’un écosystème numérique augmenté, innovant, sûr et durable. Son sous-thème porte sur l’harmonisation des technologies intelligentes dans un monde convergent.',
     ),
+    externalSubmissionUrl: officialLinks.externalSubmissionUrl.fr,
+    submissionInstructions: officialLinks.submissionInstructions.fr,
+    externalRegistrationUrl: officialLinks.externalRegistrationUrl.fr,
+    registrationInstructions: officialLinks.registrationInstructions.fr,
+    // Sciencesconf publishes no fee grid; organizers chose to follow it.
+    showRegistrationFees: false,
+    centralQuestion: centralQuestion.fr,
+    objectives: objectives.map(({ fr }) => ({ text: fr })),
     submissionsEnabled: false,
     submissionDeadline: null,
     registrationEnabled: false,
@@ -292,6 +310,16 @@ async function importICAIA2027(
       conferenceDateNote: null,
       contactPhone: editionData.contactPhone,
       registrationContactEmail: editionData.registrationContactEmail,
+      externalSubmissionUrl: officialLinks.externalSubmissionUrl.en,
+      submissionInstructions: officialLinks.submissionInstructions.en,
+      externalRegistrationUrl: officialLinks.externalRegistrationUrl.en,
+      registrationInstructions: officialLinks.registrationInstructions.en,
+      centralQuestion: centralQuestion.en,
+      // Array rows are shared across locales; reuse the ids created by the French update.
+      objectives: (edition.objectives ?? []).map((row, index) => ({
+        id: row.id,
+        text: objectives[index]?.en ?? row.text,
+      })),
       description: richText(
         'HEEC Marrakech, in collaboration with Cadi Ayyad University, ENSA Kenitra and EST Kenitra, is organizing the third edition of ICAIA. The conference explores how intelligent technologies can work together in a secure, inclusive and sustainable digital ecosystem.',
       ),
@@ -372,7 +400,14 @@ async function importICAIA2027(
   for (const [index, title] of thematicAxes.entries()) {
     const code = `AXE-${String(index + 1).padStart(2, '0')}`
     const existing = axes.docs.find((axis) => axis.code === code)
-    const data = { code, title: title.fr, description: title.descriptionFr, order: index + 1 }
+    const topics = trackTopics[index] ?? []
+    const data = {
+      code,
+      title: title.fr,
+      description: title.descriptionFr,
+      order: index + 1,
+      topics: topics.map(({ fr }) => ({ label: fr })),
+    }
     const record = existing
       ? await payload.update({
           ...options,
@@ -394,7 +429,14 @@ async function importICAIA2027(
       collection: 'thematic-axes',
       id: record.id,
       locale: 'en',
-      data: { title: title.en, description: title.descriptionEn },
+      data: {
+        title: title.en,
+        description: title.descriptionEn,
+        topics: (record.topics ?? []).map((row, topicIndex) => ({
+          id: row.id,
+          label: topics[topicIndex]?.en ?? row.label,
+        })),
+      },
     })
   }
 
@@ -411,14 +453,22 @@ async function importICAIA2027(
     where: { edition: { equals: edition.id } },
     limit: 1,
   })
+  // Organizer decisions of 13 Dec 2026: follow the published Sciencesconf rules (FR/EN,
+  // at most 20 pages, partner-journal publication only "possible", no ISBN promise).
+  // These are applied to an existing record too; fees and other policy stay untouched.
+  const publishedPolicy = {
+    submissionLanguages: ['fr', 'en'] as ('fr' | 'en' | 'ar')[],
+    fullPaperMinPages: null,
+    fullPaperMaxPages: 20,
+    isbnProceedings: false,
+    partnerJournalSelection: true,
+  }
   const detailsData = {
     contributionTypes: contributionTypes.map((item) => ({ ...item })),
-    submissionLanguages: ['fr', 'en', 'ar'] as ('fr' | 'en' | 'ar')[],
+    ...publishedPolicy,
     englishAbstractRequired: true,
     extendedAbstractMinWords: 800,
     extendedAbstractMaxWords: 1000,
-    fullPaperMinPages: 15,
-    fullPaperMaxPages: 20,
     acceptedFormats: ['docx', 'pdf'] as ('docx' | 'pdf')[],
     anonymizedManuscriptRequired: true,
     separateAuthorCoverSheetRequired: true,
@@ -428,7 +478,6 @@ async function importICAIA2027(
       'acceptance' | 'conditional-revision' | 'rejection'
     )[],
     anonymizedReportsReturned: true,
-    isbnProceedings: true,
     registrationRequired: true,
     paymentRequired: true,
     paymentProofRequired: true,
@@ -443,6 +492,89 @@ async function importICAIA2027(
       locale: 'fr',
       data: { edition: edition.id, ...detailsData },
     })
+  } else {
+    await payload.update({
+      ...options,
+      collection: 'conference-details',
+      id: existingDetails.docs[0].id,
+      locale: 'fr',
+      data: publishedPolicy,
+    })
+  }
+
+  // Committees and partners are created once; later edits in /admin are kept.
+  let committeesCreated = 0
+  for (const committee of committees) {
+    const existing = await payload.find({
+      ...options,
+      collection: 'committees',
+      where: { and: [{ edition: { equals: edition.id } }, { type: { equals: committee.type } }] },
+      limit: 1,
+    })
+    if (existing.docs.length > 0) continue
+    const created = await payload.create({
+      ...options,
+      collection: 'committees',
+      locale: 'fr',
+      data: {
+        edition: edition.id,
+        type: committee.type,
+        members: committee.members.map(({ name, affiliation, role }) => ({
+          name,
+          affiliation,
+          role: role?.fr,
+        })),
+      },
+    })
+    if (committee.members.some(({ role }) => role)) {
+      await payload.update({
+        ...options,
+        collection: 'committees',
+        id: created.id,
+        locale: 'en',
+        data: {
+          members: (created.members ?? []).map((row, index) => ({
+            id: row.id,
+            name: row.name,
+            affiliation: row.affiliation,
+            role: committee.members[index]?.role?.en ?? row.role,
+          })),
+        },
+      })
+    }
+    committeesCreated++
+  }
+
+  let partnersCreated = 0
+  for (const partner of partners) {
+    const existing = await payload.find({
+      ...options,
+      collection: 'sponsors',
+      where: { and: [{ edition: { equals: edition.id } }, { name: { equals: partner.name } }] },
+      limit: 1,
+    })
+    if (existing.docs.length > 0) continue
+    const created = await payload.create({
+      ...options,
+      collection: 'sponsors',
+      locale: 'fr',
+      data: {
+        edition: edition.id,
+        name: partner.name,
+        tier: 'partner',
+        partnerType: partner.partnerType,
+        partnerScope: 'national',
+        description: partner.description.fr,
+      },
+    })
+    await payload.update({
+      ...options,
+      collection: 'sponsors',
+      id: created.id,
+      locale: 'en',
+      data: { description: partner.description.en },
+    })
+    partnersCreated++
   }
 
   return {
@@ -453,5 +585,7 @@ async function importICAIA2027(
     thematicAxesCreated,
     thematicAxesUpdated,
     detailsCreated,
+    committeesCreated,
+    partnersCreated,
   }
 }

@@ -187,12 +187,14 @@ export default async function CallForPapersPage({
                           })}
                         </li>
                       )}
-                    {details.fullPaperMinPages != null && details.fullPaperMaxPages != null && (
+                    {details.fullPaperMaxPages != null && (
                       <li>
-                        {t('fullPaper', {
-                          min: details.fullPaperMinPages,
-                          max: details.fullPaperMaxPages,
-                        })}
+                        {details.fullPaperMinPages != null
+                          ? t('fullPaper', {
+                              min: details.fullPaperMinPages,
+                              max: details.fullPaperMaxPages,
+                            })
+                          : t('fullPaperMax', { max: details.fullPaperMaxPages })}
                       </li>
                     )}
                     {details.acceptedFormats?.length ? (
@@ -235,6 +237,7 @@ export default async function CallForPapersPage({
                   </h3>
                   <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
                     {details.isbnProceedings && <li>{t('isbnProceedings')}</li>}
+                    {details.partnerJournalSelection && <li>{t('partnerJournalSelection')}</li>}
                     {details.registrationRequired && <li>{t('registrationRequired')}</li>}
                     {details.paymentProofRequired && <li>{t('paymentProof')}</li>}
                     {details.invitationLettersAvailable && <li>{t('invitationLetters')}</li>}

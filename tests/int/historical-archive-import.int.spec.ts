@@ -203,6 +203,21 @@ describe('historical archive imports', () => {
       },
     })
 
+    // Legacy V1 policy on the existing record, and an editor's later committee edit.
+    const legacyDetails = firstChildren.details.docs[0]
+    if (!legacyDetails) throw new Error('Conference details were not imported')
+    await payload.update({
+      collection: 'conference-details', id: legacyDetails.id, locale: 'fr',
+      data: { submissionLanguages: ['fr', 'en', 'ar'], fullPaperMinPages: 15, isbnProceedings: true },
+    })
+    const steering = firstChildren.committees.docs.find(({ type }) => type === 'steering')
+    if (!steering) throw new Error('Steering committee was not imported')
+    const steeringSizeAfterEdit = (steering.members?.length ?? 0) + 1
+    await payload.update({
+      collection: 'committees', id: steering.id, locale: 'fr',
+      data: { members: [...(steering.members ?? []), { name: 'Pr. Membre ajouté', affiliation: 'HEEC Marrakech, Maroc' }] },
+    })
+
     const second = await seedICAIA2027(payload)
     const edition = await payload.findByID({
       collection: 'editions',
@@ -251,11 +266,11 @@ describe('historical archive imports', () => {
     ])
     expect(children.axes.docs.find(({ code }) => code === 'AXE-06')?.title).toContain('génie civil')
     expect(details).toMatchObject({
-      submissionLanguages: ['fr', 'en', 'ar'],
+      submissionLanguages: ['fr', 'en'],
       englishAbstractRequired: true,
       extendedAbstractMinWords: 800,
       extendedAbstractMaxWords: 1000,
-      fullPaperMinPages: 15,
+      fullPaperMinPages: null,
       fullPaperMaxPages: 20,
       acceptedFormats: ['docx', 'pdf'],
       anonymizedManuscriptRequired: true,
@@ -264,7 +279,8 @@ describe('historical archive imports', () => {
       thirdReviewerOnDisagreement: true,
       decisionOutcomes: ['acceptance', 'conditional-revision', 'rejection'],
       anonymizedReportsReturned: true,
-      isbnProceedings: true,
+      isbnProceedings: false,
+      partnerJournalSelection: true,
       registrationRequired: true,
       paymentRequired: true,
       paymentProofRequired: true,
@@ -272,6 +288,34 @@ describe('historical archive imports', () => {
     })
     expect(details.contributionTypes).toHaveLength(5)
     expect(details.registrationFees).toHaveLength(5)
+    expect(edition).toMatchObject({
+      externalSubmissionUrl: 'https://icaia27.sciencesconf.org/user/submit?lang=fr',
+      externalRegistrationUrl: 'https://icaia27.sciencesconf.org/page/page_personnalisable_5?lang=fr',
+      showRegistrationFees: false,
+    })
+    expect(edition.centralQuestion).toContain('écosystème numérique augmenté')
+    expect(edition.objectives).toHaveLength(6)
+    expect(
+      [...children.axes.docs]
+        .sort((a, b) => a.order - b.order)
+        .map(({ topics }) => topics?.length),
+    ).toEqual([7, 6, 7, 7, 7, 7])
+    expect(
+      Object.fromEntries(children.committees.docs.map(({ type, members }) => [type, members?.length])),
+    ).toEqual({ honorary: 2, steering: steeringSizeAfterEdit, organization: 39, scientific: 78 })
+    expect(second.committeesCreated).toBe(0)
+    expect(children.sponsors.docs).toHaveLength(10)
+    expect(second.partnersCreated).toBe(0)
+    const english = await payload.findByID({
+      collection: 'editions', id: second.editionId, locale: 'en', fallbackLocale: false, overrideAccess: false,
+    })
+    expect(english.externalSubmissionUrl).toBe('https://icaia27.sciencesconf.org/user/submit?lang=en')
+    expect(english.objectives?.[0]?.text).toMatch(/^Examine recent advances/)
+    const englishAxes = await payload.find({
+      collection: 'thematic-axes', where: { edition: { equals: second.editionId } },
+      locale: 'en', fallbackLocale: false, sort: 'order', overrideAccess: false,
+    })
+    expect(englishAxes.docs[0]?.topics?.[0]?.label).toBe('Digital transformation of public and private organizations.')
     expect(children.sessions.docs).toHaveLength(0)
     expect(children.speakers.docs).toHaveLength(0)
     expect(children.rooms.docs).toHaveLength(0)
