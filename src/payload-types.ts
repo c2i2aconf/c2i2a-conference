@@ -562,6 +562,10 @@ export interface Submission {
       }[]
     | null;
   /**
+   * Empty means no author has a confirmed registration for this edition yet.
+   */
+  registeredAuthors?: string | null;
+  /**
    * Made by the author at submission time. Read-only.
    */
   declarations?: {
@@ -1166,6 +1170,7 @@ export interface SubmissionsSelect<T extends boolean = true> {
         presenter?: T;
         id?: T;
       };
+  registeredAuthors?: T;
   declarations?:
     | T
     | {

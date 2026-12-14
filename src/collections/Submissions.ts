@@ -4,6 +4,7 @@ import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
 import { MAX_SUBMISSION_AUTHORS, normalizeSubmissionAuthors } from '@/lib/submission-authors'
 import { normalizeSubmissionDeclarations } from '@/lib/submission-declarations'
+import { registeredAuthorEmails, requirePresenterCapacity } from '@/lib/author-rules'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
 import {
   relationshipID,
@@ -26,6 +27,16 @@ import {
   lockSubmission,
   releaseCompletedReviews,
 } from '@/lib/revision-workflow'
+
+/** Compares author lists by content, ignoring row IDs, so an unchanged admin save is not re-validated. */
+function authorListKey(value: unknown) {
+  if (!Array.isArray(value)) return '[]'
+  return JSON.stringify(
+    value.map((row: Record<string, unknown>) =>
+      ['name', 'email', 'affiliation', 'country', 'corresponding', 'presenter'].map((key) => row?.[key] ?? null),
+    ),
+  )
+}
 
 const canReadAuthorDecisionComments: FieldAccess = ({ doc, req: { user } }) => {
   if (user?.role === 'admin' || user?.role === 'editor') return true
@@ -125,6 +136,29 @@ export const Submissions: CollectionConfig = {
         { name: 'corresponding', type: 'checkbox', defaultValue: false },
         { name: 'presenter', type: 'checkbox', defaultValue: false },
       ],
+    },
+    {
+      // Argumentaire rule: an accepted paper needs at least one author with a confirmed registration.
+      name: 'registeredAuthors',
+      label: 'Authors with a confirmed registration',
+      type: 'text',
+      virtual: true,
+      access: { read: isAdminOrEditorField, create: () => false, update: () => false },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Empty means no author has a confirmed registration for this edition yet.',
+      },
+      hooks: {
+        afterRead: [
+          async ({ data, req }) => {
+            if (req.user?.role !== 'admin' && req.user?.role !== 'editor') return undefined
+            const editionID = relationshipID(data?.edition)
+            if (editionID === null) return ''
+            return (await registeredAuthorEmails(req, editionID, data?.authors)).join(', ')
+          },
+        ],
+      },
     },
     {
       name: 'declarations',
@@ -324,6 +358,17 @@ export const Submissions: CollectionConfig = {
             }
             if (nextDecision === 'rejected') data.status = 'rejected'
           }
+          if (
+            Array.isArray(data.authors) &&
+            !isInternalRevisionTransition(req) &&
+            authorListKey(data.authors) !== authorListKey(originalDoc?.authors)
+          ) {
+            data.authors = normalizeSubmissionAuthors(data.authors, null)
+            const editionID = relationshipID(originalDoc?.edition)
+            if (editionID !== null && (data.status ?? originalDoc?.status) !== 'rejected') {
+              await requirePresenterCapacity(req, editionID, data.authors, originalDoc.id)
+            }
+          }
           const previousStatus = originalDoc?.status
           const nextStatus = data.status ?? previousStatus
           if (abstractStage && nextStatus !== previousStatus && nextDecision !== 'rejected') {
@@ -401,6 +446,7 @@ export const Submissions: CollectionConfig = {
           accountHolder || data.authors?.length
             ? normalizeSubmissionAuthors(data.authors, accountHolder)
             : data.authors
+        if (authors?.length) await requirePresenterCapacity(req, edition.id, authors)
         const declarations = accountHolder
           ? normalizeSubmissionDeclarations(data.declarations)
           : data.declarations

@@ -218,7 +218,8 @@
       "server_error": "Une erreur est survenue. Réessayez plus tard.",
       "invalid_classification": "Choisissez un axe et un type de contribution proposés pour cette édition.",
       "invalid_authors": "Vérifiez la liste des auteurs : un seul auteur correspondant avec e-mail, au moins un présentateur avec e-mail, et une affiliation pour chacun.",
-      "invalid_declarations": "Confirmez l’originalité du travail et indiquez l’usage de l’IA générative (avec une description si elle a servi au-delà de la langue)."
+      "invalid_declarations": "Confirmez l’originalité du travail et indiquez l’usage de l’IA générative (avec une description si elle a servi au-delà de la langue).",
+      "presenter_limit": "Un présentateur de cet article présente déjà deux articles à cette édition. Choisissez un autre présentateur."
     },
     "status": {
       "pending": "En attente",
