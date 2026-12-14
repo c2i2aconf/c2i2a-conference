@@ -187,7 +187,9 @@
       "server_error": "Une erreur est survenue."
     },
     "externalTitle": "Inscription sur la plateforme officielle du colloque",
-    "externalCta": "Accéder à l'inscription"
+    "externalCta": "Accéder à l'inscription",
+    "downloadInvitation": "Télécharger la lettre (PDF)",
+    "downloadCertificate": "Télécharger l’attestation de participation (PDF)"
   },
   "submission": {
     "title": "Nouvelle soumission",
