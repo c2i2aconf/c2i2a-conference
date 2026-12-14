@@ -6,8 +6,12 @@ import {
   invitationLetterDocument,
   participationCertificateDocument,
 } from '@/lib/participant-documents'
+import { buildProceedingsRows, proceedingsCSV } from '@/lib/proceedings'
 
-/** Private PDF downloads for the signed-in participant: invitation letters and certificates. */
+/**
+ * Private downloads: invitation letters and certificates for their owner, and the proceedings
+ * list (CSV) for editors.
+ */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locale: string; kind: string; id: string }> },
@@ -20,6 +24,22 @@ export async function GET(
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) return new Response('Unauthorized', { status: 401 })
+
+  if (kind === 'proceedings') {
+    if (user.role !== 'admin' && user.role !== 'editor') return new Response('Not found', { status: 404 })
+    const edition = await payload
+      .findByID({ collection: 'editions', id, depth: 0, overrideAccess: true })
+      .catch(() => null)
+    if (!edition) return new Response('Not found', { status: 404 })
+    return new Response(proceedingsCSV(await buildProceedingsRows(payload, id)), {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="proceedings-${edition.year}.csv"`,
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    })
+  }
 
   const document =
     kind === 'invitation'

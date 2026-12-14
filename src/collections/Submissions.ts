@@ -59,6 +59,8 @@ export const Submissions: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', 'status', 'createdAt'],
     group: 'Workflow',
+    description:
+      'Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.',
   },
   access: {
     create: isPortalUserOrAdmin,
