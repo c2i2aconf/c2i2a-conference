@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+
+import { MANUSCRIPT_ACCEPT } from '@/lib/workflow-policy'
 import { useTranslations, useLocale } from 'next-intl'
 import { CircleCheck, FileUp } from 'lucide-react'
 
@@ -146,7 +148,7 @@ export function SubmissionForm({
               id="file"
               name="file"
               type="file"
-              accept="application/pdf"
+              accept={MANUSCRIPT_ACCEPT}
               required
               disabled={status === 'loading'}
               className="sr-only"
