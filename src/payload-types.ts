@@ -562,6 +562,15 @@ export interface Submission {
       }[]
     | null;
   /**
+   * Made by the author at submission time. Read-only.
+   */
+  declarations?: {
+    originalWork?: boolean | null;
+    aiUse?: ('none' | 'language-editing' | 'substantive') | null;
+    aiUseDetails?: string | null;
+    declaredAt?: string | null;
+  };
+  /**
    * The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.
    */
   file: number | SubmissionFile;
@@ -1156,6 +1165,14 @@ export interface SubmissionsSelect<T extends boolean = true> {
         corresponding?: T;
         presenter?: T;
         id?: T;
+      };
+  declarations?:
+    | T
+    | {
+        originalWork?: T;
+        aiUse?: T;
+        aiUseDetails?: T;
+        declaredAt?: T;
       };
   file?: T;
   stage?: T;

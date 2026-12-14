@@ -32,6 +32,8 @@ async function createUser(role: User['role']) {
 
 function paperForm(label: string) {
   const data = new FormData()
+  data.set('originalWork', 'on')
+  data.set('aiUse', 'none')
   data.set('title', `Two-stage ${label} ${suffix}`)
   data.set('abstract', 'An integration-test extended abstract.')
   data.set('file', new File([createMinimalPDFBuffer()], `${label}.pdf`, { type: 'application/pdf' }))
