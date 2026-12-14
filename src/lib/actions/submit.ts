@@ -128,7 +128,12 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           message: {
             to: user.email,
             subject: locale === 'fr' ? 'Soumission reçue — C2I2A' : 'Submission received — C2I2A',
-            html: await submissionReceivedEmail(locale, title),
+            html: await submissionReceivedEmail(
+              locale,
+              title,
+              submission.id,
+              submission.stage === 'abstract' ? 'abstract' : 'full-paper',
+            ),
           },
         })
         return key
