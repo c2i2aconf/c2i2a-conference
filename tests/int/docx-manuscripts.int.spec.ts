@@ -92,6 +92,8 @@ describe('DOCX manuscripts', () => {
 
     it('accepts a DOCX submission and stores it anonymized', async () => {
       const data = new FormData()
+      data.set('originalWork', 'on')
+      data.set('aiUse', 'none')
       data.set('title', `DOCX paper ${suffix}`)
       data.set('abstract', 'An integration-test abstract sent as DOCX.')
       // Some browsers send DOCX with an empty type; the server goes by content.

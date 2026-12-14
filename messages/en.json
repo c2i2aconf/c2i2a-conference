@@ -217,7 +217,8 @@
       "submissions_closed": "Submissions are closed.",
       "server_error": "An error occurred. Please try again later.",
       "invalid_classification": "Choose one of this edition's tracks and contribution types.",
-      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone."
+      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone.",
+      "invalid_declarations": "Confirm the work is original and state your use of generative AI (with a description if it went beyond language editing)."
     },
     "status": {
       "pending": "Pending",
@@ -285,6 +286,17 @@
       "corresponding": "Corresponding author",
       "presenter": "Will present at the conference",
       "add": "Add a co-author"
+    },
+    "declarations": {
+      "legend": "Declarations",
+      "originalWork": "I confirm that this work is original, unpublished and not under review elsewhere.",
+      "aiUse": "Did you use generative AI to prepare this work?",
+      "aiUseOptions": {
+        "none": "No",
+        "language-editing": "Yes, for language editing only",
+        "substantive": "Yes, beyond language editing"
+      },
+      "aiUseDetails": "Name the tool and describe its use"
     }
   },
   "about": {

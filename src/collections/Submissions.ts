@@ -3,6 +3,7 @@ import { abstractAcceptedEmail, submissionDecisionEmail } from '@/emails/templat
 import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
 import { MAX_SUBMISSION_AUTHORS, normalizeSubmissionAuthors } from '@/lib/submission-authors'
+import { normalizeSubmissionDeclarations } from '@/lib/submission-declarations'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
 import {
   relationshipID,
@@ -123,6 +124,41 @@ export const Submissions: CollectionConfig = {
         { name: 'country', type: 'text' },
         { name: 'corresponding', type: 'checkbox', defaultValue: false },
         { name: 'presenter', type: 'checkbox', defaultValue: false },
+      ],
+    },
+    {
+      name: 'declarations',
+      type: 'group',
+      admin: {
+        description: 'Made by the author at submission time. Read-only.',
+      },
+      access: { update: isAdminField },
+      fields: [
+        {
+          name: 'originalWork',
+          label: 'Original, unpublished work not under review elsewhere',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'aiUse',
+          label: 'Use of generative AI',
+          type: 'select',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Language editing only', value: 'language-editing' },
+            { label: 'Beyond language editing (described below)', value: 'substantive' },
+          ],
+          admin: { readOnly: true },
+        },
+        {
+          name: 'aiUseDetails',
+          label: 'How generative AI was used',
+          type: 'textarea',
+          admin: { readOnly: true, condition: (_, siblingData) => siblingData?.aiUse === 'substantive' },
+        },
+        { name: 'declaredAt', type: 'date', admin: { readOnly: true } },
       ],
     },
     {
@@ -331,6 +367,7 @@ export const Submissions: CollectionConfig = {
               cameraReadySubmittedAt: originalDoc?.cameraReadySubmittedAt,
               reviewState: originalDoc?.reviewState,
               stage: originalDoc?.stage,
+              ...(req.user?.role === 'admin' ? {} : { declarations: originalDoc?.declarations }),
               abstractFile: originalDoc?.abstractFile,
               fullPaperSubmittedAt: originalDoc?.fullPaperSubmittedAt,
             }
@@ -364,10 +401,14 @@ export const Submissions: CollectionConfig = {
           accountHolder || data.authors?.length
             ? normalizeSubmissionAuthors(data.authors, accountHolder)
             : data.authors
+        const declarations = accountHolder
+          ? normalizeSubmissionDeclarations(data.declarations)
+          : data.declarations
         const twoStage = edition.submissionMode === 'two-stage'
         const intake = {
           ...classification,
           authors,
+          declarations,
           abstractDecision: twoStage ? ('pending' as const) : null,
           abstractFile: null,
           fullPaperSubmittedAt: null,
