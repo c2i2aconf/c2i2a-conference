@@ -1,42 +1,47 @@
 /**
- * CI migration runner.
+ * CI migration runner used by `npm run ci` before `next build`.
  *
- * Payload's `migrate` command interactively prompts when it detects a dev-mode
- * schema push (a `payload_migrations` record with `batch = -1`). That prompt
- * cannot be answered in Vercel's non-interactive build environment, so the
- * deployment stalls. This wrapper feeds a single `y` to the prompt so the
- * migration can proceed unattended.
+ * Payload's `migrate` command asks for confirmation when the database contains a
+ * dev-mode schema push (a `payload_migrations` row with `batch = -1`), because
+ * running migrations on top of it can lose data. A non-interactive build must
+ * never answer that question on an operator's behalf, so this runner stops the
+ * deployment instead and leaves the database untouched for review.
  */
-import { spawn } from 'node:child_process'
+import 'dotenv/config'
 
-async function runMigrate(): Promise<number> {
-  return new Promise((resolve) => {
-    const child = spawn('npm', ['run', 'payload', '--', 'migrate'], {
-      stdio: ['pipe', 'inherit', 'inherit'],
-      shell: true,
-    })
+import { getPayload } from 'payload'
 
-    // Answer Payload's "dev mode push" confirmation prompt.
-    child.stdin?.write('y\n', (err) => {
-      if (err) {
-        // EPIPE is fine if no prompt was shown; anything else is unexpected.
-        if ((err as NodeJS.ErrnoException).code !== 'EPIPE') {
-          console.error('[migrate-ci] failed to write to stdin:', err)
-        }
-      }
-      child.stdin?.end()
-    })
+import config from '../src/payload.config'
 
-    child.on('error', (err) => {
-      console.error('[migrate-ci] failed to spawn migrate:', err)
-      resolve(1)
-    })
+const payload = await getPayload({ config })
 
-    child.on('close', (code) => {
-      resolve(code ?? 0)
-    })
+let devPushDetected = false
+try {
+  const devPush = await payload.find({
+    collection: 'payload-migrations',
+    where: { batch: { equals: -1 } },
+    limit: 1,
+    depth: 0,
   })
+  devPushDetected = devPush.totalDocs > 0
+} catch {
+  // A fresh database has no migrations table yet; there is nothing to check.
 }
 
-const code = await runMigrate()
-process.exit(code)
+if (devPushDetected) {
+  payload.logger.error(
+    '[migrate-ci] This database has a dev-mode schema push (payload_migrations.batch = -1). ' +
+      'Migrations were NOT run and the build is stopped. Point DATABASE_URL at the intended ' +
+      'database, or have an operator reconcile the migration history before deploying.',
+  )
+  process.exit(1)
+}
+
+try {
+  await payload.db.migrate()
+  payload.logger.info('[migrate-ci] Migrations are up to date.')
+  process.exit(0)
+} catch (error) {
+  payload.logger.error({ err: error, msg: '[migrate-ci] Migration failed.' })
+  process.exit(1)
+}

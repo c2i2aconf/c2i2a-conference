@@ -3,10 +3,14 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
+import { startOfDayAtVenue } from '@/lib/dates'
+
 interface CountdownProps {
   /** ISO date string of the conference start */
   target: string
   tone?: 'dark' | 'card'
+  /** Treat `target` as a calendar day that starts at midnight at the venue (Marrakech). */
+  calendarDay?: boolean
 }
 
 function getParts(targetMs: number) {
@@ -21,9 +25,9 @@ function getParts(targetMs: number) {
 }
 
 /** Live countdown to the conference start; renders nothing once the event begins. */
-export function Countdown({ target, tone = 'dark' }: CountdownProps) {
+export function Countdown({ target, tone = 'dark', calendarDay = false }: CountdownProps) {
   const t = useTranslations('common')
-  const targetMs = new Date(target).getTime()
+  const targetMs = calendarDay ? startOfDayAtVenue(target) : new Date(target).getTime()
   const [parts, setParts] = useState(() => getParts(targetMs))
 
   useEffect(() => {

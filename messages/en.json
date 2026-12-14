@@ -121,6 +121,12 @@
       "silver": "Silver",
       "bronze": "Bronze",
       "partner": "Partner"
+    },
+    "types": {
+      "organization": "Partner institutions",
+      "research-unit": "Research units",
+      "laboratory": "Partner laboratories",
+      "journal": "Partner journals"
     }
   },
   "committees": {
@@ -157,6 +163,7 @@
     "title": "Registration",
     "subtitle": "Conference participation and registration details",
     "notOpen": "Online registration is not open yet.",
+    "enquiries": "For registration enquiries, email",
     "notOpenTitle": "Opening soon",
     "participation": "Attend the conference",
     "feesSubtitle": "Official categories and fees for this edition",
@@ -178,7 +185,9 @@
       "no_live_edition": "Registrations are not open.",
       "missing_fields": "Complete every required field.",
       "server_error": "An error occurred."
-    }
+    },
+    "externalTitle": "Register on the official conference platform",
+    "externalCta": "Go to registration"
   },
   "submission": {
     "title": "New submission",
@@ -246,7 +255,9 @@
         "already_submitted": "A file has already been submitted for this stage.",
         "server_error": "The upload could not be saved. Please try again later."
       }
-    }
+    },
+    "externalTitle": "Submit on the official conference platform",
+    "externalCta": "Submit my contribution"
   },
   "about": {
     "title": "Conference description",
@@ -267,6 +278,7 @@
     "subtitle": "A question about the conference? Write to us.",
     "email": "Email",
     "socials": "Social networks",
+    "phone": "Phone",
     "organization": "Organization",
     "socialsEmpty": "Links will be published soon."
   },
@@ -317,9 +329,9 @@
   "callForPapers": {
     "title": "Call for papers",
     "subtitle": "Themes, contributions, and requirements for this edition",
-    "axes": "Thematic axes",
+    "axes": "Thematic tracks",
     "scope": "Scientific scope",
-    "axesCount": "{count} research and application axes",
+    "axesCount": "{count} research and application tracks",
     "guidelines": "Author guidelines",
     "requirementsTitle": "Prepare a contribution",
     "requirementsSubtitle": "Formats, languages, review, and publication requirements from the edition's official information",
@@ -342,11 +354,22 @@
     "registrationRequired": "Registration is required to participate.",
     "paymentProof": "Proof of payment is required.",
     "invitationLetters": "An invitation letter may be issued.",
-    "languages": { "fr": "French", "en": "English", "ar": "Arabic" },
+    "languages": {
+      "fr": "French",
+      "en": "English",
+      "ar": "Arabic"
+    },
     "outcomes": {
       "acceptance": "acceptance",
       "conditional-revision": "conditional revision",
       "rejection": "rejection"
-    }
+    },
+    "centralQuestion": "Central question",
+    "objectives": "Conference objectives",
+    "topics": "Topics",
+    "submitCta": "Submit a contribution",
+    "datesCta": "See the key dates",
+    "fullPaperMax": "Full paper: {max} pages maximum",
+    "partnerJournalSelection": "High-quality contributions may be selected for possible publication in partner journals, subject to each journal’s editorial policy and peer review."
   }
 }

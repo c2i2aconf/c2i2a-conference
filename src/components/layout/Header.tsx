@@ -72,8 +72,8 @@ export async function Header() {
           <MobileMenu
             siteName={settings?.siteName || 'C2I2A'}
             customPages={customPages.map((page) => ({ slug: page.slug, title: page.title }))}
-            registrationEnabled={Boolean(edition?.registrationEnabled)}
-            submissionsEnabled={Boolean(edition?.submissionsEnabled)}
+            registrationEnabled={Boolean(edition?.registrationEnabled || edition?.externalRegistrationUrl)}
+            submissionsEnabled={Boolean(edition?.submissionsEnabled || edition?.externalSubmissionUrl)}
           />
         </div>
       </div>

@@ -32,18 +32,25 @@ export default async function SponsorsPage({
   const edition = await getLiveEdition(locale)
   const sponsors = edition ? await getSponsors(edition.id, locale) : []
 
-  // Group sponsors by tier
-  const tiers = ['platinum', 'gold', 'silver', 'bronze', 'partner'] as const
-  const groupedSponsors = tiers.reduce(
-    (acc, tier) => {
-      const tierSponsors = sponsors.filter((s) => s.tier === tier)
-      if (tierSponsors.length > 0) {
-        acc[tier] = tierSponsors
-      }
-      return acc
-    },
-    {} as Record<string, Sponsor[]>,
-  )
+  // Paid tiers first; plain partners are grouped by what kind of partner they are.
+  const tiers = ['platinum', 'gold', 'silver', 'bronze'] as const
+  const partnerTypes = ['organization', 'research-unit', 'laboratory', 'journal'] as const
+  const sections: { key: string; title: string; prominence: 'platinum' | 'gold' | 'standard'; items: Sponsor[] }[] = [
+    ...tiers.map((tier) => ({
+      key: tier,
+      title: t(`tiers.${tier}`),
+      prominence: tier === 'platinum' || tier === 'gold' ? tier : ('standard' as const),
+      items: sponsors.filter((sponsor) => sponsor.tier === tier),
+    })),
+    ...partnerTypes.map((type) => ({
+      key: type,
+      title: t(`types.${type}`),
+      prominence: 'standard' as const,
+      items: sponsors.filter(
+        (sponsor) => sponsor.tier === 'partner' && (sponsor.partnerType ?? 'organization') === type,
+      ),
+    })),
+  ].filter((section) => section.items.length > 0)
 
   return (
     <>
@@ -53,28 +60,26 @@ export default async function SponsorsPage({
           <p className="text-center text-muted-foreground">{t('empty')}</p>
         ) : (
           <div className="space-y-16">
-            {tiers.map((tier) => {
-              if (!groupedSponsors[tier]) return null
-
-              const isPlatinum = tier === 'platinum'
-              const isGold = tier === 'gold'
+            {sections.map((section) => {
+              const isPlatinum = section.prominence === 'platinum'
+              const isGold = section.prominence === 'gold'
 
               return (
-                <section key={tier} className="text-center">
+                <section key={section.key} className="text-center">
                   <h2 className="text-2xl font-bold mb-8 text-muted-foreground uppercase tracking-wider">
-                    {t(`tiers.${tier}`)}
+                    {section.title}
                   </h2>
                   <div
                     className={`flex flex-wrap justify-center gap-6 ${isPlatinum ? 'max-w-4xl mx-auto' : ''}`}
                   >
-                    {groupedSponsors[tier].map((sponsor) => {
+                    {section.items.map((sponsor) => {
                       const logo = getMediaVariant(sponsor.logo, 'thumbnail')
                       const cardClasses = `block bg-white p-6 rounded-xl border hover:shadow-lg transition-all ${
                         isPlatinum
                           ? 'w-full md:w-80 h-48'
                           : isGold
                             ? 'w-full sm:w-64 h-40'
-                            : 'w-full sm:w-48 h-32'
+                            : 'w-full sm:w-64 min-h-32'
                       }`
                       const cardContent = logo ? (
                         <div className="w-full h-full flex items-center justify-center">
@@ -87,8 +92,11 @@ export default async function SponsorsPage({
                           />
                         </div>
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-lg font-bold text-slate-800">
-                          {sponsor.name}
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
+                          <span className="text-lg font-bold text-slate-800">{sponsor.name}</span>
+                          {sponsor.description ? (
+                            <span className="text-sm leading-snug text-slate-600">{sponsor.description}</span>
+                          ) : null}
                         </div>
                       )
                       return sponsor.website ? (

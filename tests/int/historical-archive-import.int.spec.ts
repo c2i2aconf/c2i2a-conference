@@ -163,7 +163,7 @@ describe('historical archive imports', () => {
     }).toEqual(idsAfterFirst)
   }, 180_000)
 
-  it('imports ICAIA 2027 with a provisional working date and preserved provenance', async () => {
+  it('reconciles legacy ICAIA 2027 content with the confirmed calendar and closed intake', async () => {
     if (!payload) throw new Error('Payload was not initialized')
     const first = await seedICAIA2027(payload)
     const firstChildren = await editionChildren(first.editionId)
@@ -173,6 +173,50 @@ describe('historical archive imports', () => {
       axes: firstChildren.axes.docs.map(({ id }) => id).sort((a, b) => a - b),
       details: firstChildren.details.docs.map(({ id }) => id),
     }
+    const abstractDeadline = firstChildren.dates.docs.find(({ date }) => date.startsWith('2027-02-01'))
+    if (!abstractDeadline) throw new Error('Extended abstract deadline was not imported')
+    await payload.update({
+      collection: 'important-dates', id: abstractDeadline.id, locale: 'fr',
+      data: { date: '2026-12-15' },
+    })
+    await payload.create({
+      collection: 'important-dates', locale: 'fr',
+      data: {
+        edition: first.editionId, date: '2027-04-05', order: 4,
+        label: 'Retour des évaluations finales', status: 'upcoming',
+      },
+    })
+    await payload.create({
+      collection: 'thematic-axes', locale: 'fr',
+      data: { edition: first.editionId, code: 'AXE-15', title: 'IA, langues et patrimoine', order: 15 },
+    })
+    await payload.update({
+      collection: 'editions', id: first.editionId, locale: 'fr', draft: false,
+      data: {
+        startDate: '2027-05-15', endDate: '2027-05-15', conferenceDateStatus: 'provisional',
+        conferenceDateNote: 'Ancienne date de travail',
+        conferenceDateCandidates: [
+          { date: '2027-05-15', source: 'Calendrier V1' },
+          { date: '2027-05-22', source: 'Affiche V1' },
+        ],
+        submissionsEnabled: true, submissionDeadline: '2027-02-01', registrationEnabled: true,
+      },
+    })
+
+    // Legacy V1 policy on the existing record, and an editor's later committee edit.
+    const legacyDetails = firstChildren.details.docs[0]
+    if (!legacyDetails) throw new Error('Conference details were not imported')
+    await payload.update({
+      collection: 'conference-details', id: legacyDetails.id, locale: 'fr',
+      data: { submissionLanguages: ['fr', 'en', 'ar'], fullPaperMinPages: 15, isbnProceedings: true },
+    })
+    const steering = firstChildren.committees.docs.find(({ type }) => type === 'steering')
+    if (!steering) throw new Error('Steering committee was not imported')
+    const steeringSizeAfterEdit = (steering.members?.length ?? 0) + 1
+    await payload.update({
+      collection: 'committees', id: steering.id, locale: 'fr',
+      data: { members: [...(steering.members ?? []), { name: 'Pr. Membre ajouté', affiliation: 'HEEC Marrakech, Maroc' }] },
+    })
 
     const second = await seedICAIA2027(payload)
     const edition = await payload.findByID({
@@ -190,12 +234,15 @@ describe('historical archive imports', () => {
       editionNumber: 3,
       theme:
         'Vers un Écosystème Numérique Augmenté : Innover, Protéger et Transformer notre Monde Connecté',
-      startDate: expect.stringContaining('2027-05-15'),
-      endDate: expect.stringContaining('2027-05-15'),
-      conferenceDateStatus: 'provisional',
+      startDate: expect.stringContaining('2027-05-20'),
+      endDate: expect.stringContaining('2027-05-21'),
+      conferenceDateStatus: 'confirmed',
       venue: 'HEEC Marrakech',
-      contactEmail: 'icaia@heec.ma',
+      contactEmail: 'icaia@eheec.ac.ma',
+      contactPhone: '+212 661 34 25 82',
+      registrationContactEmail: 'icaia27@eheec.ac.ma',
       submissionsEnabled: false,
+      submissionDeadline: null,
       registrationEnabled: false,
       editionStatus: 'live',
       _status: 'published',
@@ -203,23 +250,27 @@ describe('historical archive imports', () => {
     expect(edition.organizers?.map(({ name }) => name)).toEqual([
       'HEEC Marrakech',
       'Université Cadi Ayyad',
+      'ENSA Kénitra',
+      'EST Kénitra',
     ])
-    expect(edition.conferenceDateCandidates?.map(({ date }) => date.slice(0, 10))).toEqual([
-      '2027-05-15',
-      '2027-05-22',
+    expect(edition.conferenceDateCandidates).toEqual([])
+    expect(edition.conferenceDateNote).toBeFalsy()
+    expect(children.dates.docs.map(({ date }) => date.slice(0, 10)).sort()).toEqual([
+      '2026-12-01', '2027-02-01', '2027-02-15', '2027-03-15', '2027-03-25',
+      '2027-04-15', '2027-04-30', '2027-05-05', '2027-05-20', '2027-06-30',
     ])
-    expect(edition.conferenceDateNote).toContain('22 mai 2027')
-    expect(edition.conferenceDateNote).toContain('date de travail')
-    expect(children.dates.docs).toHaveLength(9)
-    expect(children.dates.docs.map(({ date }) => date.slice(0, 10))).not.toContain('2027-05-15')
-    expect(children.dates.docs.map(({ date }) => date.slice(0, 10))).not.toContain('2027-05-22')
-    expect(children.axes.docs).toHaveLength(15)
+    expect(children.dates.docs.find(({ date }) => date.startsWith('2027-05-20'))?.endDate)
+      .toContain('2027-05-21')
+    expect(children.axes.docs.map(({ code }) => code).sort()).toEqual([
+      'AXE-01', 'AXE-02', 'AXE-03', 'AXE-04', 'AXE-05', 'AXE-06',
+    ])
+    expect(children.axes.docs.find(({ code }) => code === 'AXE-06')?.title).toContain('génie civil')
     expect(details).toMatchObject({
-      submissionLanguages: ['fr', 'en', 'ar'],
+      submissionLanguages: ['fr', 'en'],
       englishAbstractRequired: true,
       extendedAbstractMinWords: 800,
       extendedAbstractMaxWords: 1000,
-      fullPaperMinPages: 15,
+      fullPaperMinPages: null,
       fullPaperMaxPages: 20,
       acceptedFormats: ['docx', 'pdf'],
       anonymizedManuscriptRequired: true,
@@ -228,7 +279,8 @@ describe('historical archive imports', () => {
       thirdReviewerOnDisagreement: true,
       decisionOutcomes: ['acceptance', 'conditional-revision', 'rejection'],
       anonymizedReportsReturned: true,
-      isbnProceedings: true,
+      isbnProceedings: false,
+      partnerJournalSelection: true,
       registrationRequired: true,
       paymentRequired: true,
       paymentProofRequired: true,
@@ -236,6 +288,39 @@ describe('historical archive imports', () => {
     })
     expect(details.contributionTypes).toHaveLength(5)
     expect(details.registrationFees).toHaveLength(5)
+    expect(edition).toMatchObject({
+      externalSubmissionUrl: 'https://icaia27.sciencesconf.org/user/submit?lang=fr',
+      externalRegistrationUrl: 'https://icaia27.sciencesconf.org/page/page_personnalisable_5?lang=fr',
+      showRegistrationFees: false,
+    })
+    expect(edition.centralQuestion).toContain('écosystème numérique augmenté')
+    expect(edition.objectives).toHaveLength(6)
+    expect(
+      [...children.axes.docs]
+        .sort((a, b) => a.order - b.order)
+        .map(({ topics }) => topics?.length),
+    ).toEqual([7, 6, 7, 7, 7, 7])
+    expect(
+      Object.fromEntries(children.committees.docs.map(({ type, members }) => [type, members?.length])),
+    ).toEqual({ honorary: 2, steering: steeringSizeAfterEdit, organization: 39, scientific: 78 })
+    expect(second.committeesCreated).toBe(0)
+    expect(children.sponsors.docs).toHaveLength(10)
+    expect(second.partnersCreated).toBe(0)
+    const english = await payload.findByID({
+      collection: 'editions', id: second.editionId, locale: 'en', fallbackLocale: false, overrideAccess: false,
+    })
+    expect(english.externalSubmissionUrl).toBe('https://icaia27.sciencesconf.org/user/submit?lang=en')
+    expect(english.objectives?.[0]?.text).toMatch(/^Examine recent advances/)
+    const englishAxes = await payload.find({
+      collection: 'thematic-axes', where: { edition: { equals: second.editionId } },
+      locale: 'en', fallbackLocale: false, sort: 'order', overrideAccess: false,
+    })
+    const englishDetails = await payload.findByID({
+      collection: 'conference-details', id: details.id, locale: 'en', fallbackLocale: false, overrideAccess: false,
+    })
+    expect(englishDetails.contributionTypes?.map(({ label }) => label)).toContain('Research papers')
+    expect(englishDetails.registrationFees).toHaveLength(5)
+    expect(englishAxes.docs[0]?.topics?.[0]?.label).toBe('Digital transformation of public and private organizations.')
     expect(children.sessions.docs).toHaveLength(0)
     expect(children.speakers.docs).toHaveLength(0)
     expect(children.rooms.docs).toHaveLength(0)
@@ -246,14 +331,6 @@ describe('historical archive imports', () => {
       details: children.details.docs.map(({ id }) => id),
     }).toEqual(firstIDs)
 
-    await expect(
-      payload.update({
-        collection: 'editions',
-        id: second.editionId,
-        overrideAccess: true,
-        data: { conferenceDateCandidates: [], conferenceDateNote: null },
-      }),
-    ).rejects.toThrow('requires the sourced candidates')
   }, 360_000)
 
   it('contains no cross-edition relationships', async () => {
@@ -437,10 +514,10 @@ describe('historical archive imports', () => {
       'Event Date',
     ])
     expect(en2027.theme).toBe(
-      'Vers un Écosystème Numérique Augmenté : Innover, Protéger et Transformer notre Monde Connecté',
+      'Towards an Augmented Digital Ecosystem: Innovating, Protecting and Transforming Our Connected World',
     )
-    expect(en2027Axes.docs[0]?.title).toBe('IA responsable et transformation numérique')
-    expect(en2027Details.docs[0]?.contributionTypes?.[0]?.label).toBe('Articles de recherche')
+    expect(en2027Axes.docs[0]?.title).toBe('AI and Responsible Digital Transformation')
+    expect(en2027Details.docs[0]?.contributionTypes?.[0]?.label).toBe('Research papers')
   })
 
   afterAll(async () => {

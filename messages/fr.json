@@ -121,6 +121,12 @@
       "silver": "Argent",
       "bronze": "Bronze",
       "partner": "Partenaire"
+    },
+    "types": {
+      "organization": "Établissements partenaires",
+      "research-unit": "Unités de recherche",
+      "laboratory": "Laboratoires partenaires",
+      "journal": "Revues partenaires"
     }
   },
   "committees": {
@@ -157,6 +163,7 @@
     "title": "Inscription",
     "subtitle": "Modalités et inscription au colloque",
     "notOpen": "Les inscriptions en ligne ne sont pas encore ouvertes.",
+    "enquiries": "Pour toute question sur les inscriptions, écrivez à",
     "notOpenTitle": "Ouverture prochaine",
     "participation": "Participer au colloque",
     "feesSubtitle": "Catégories et tarifs officiels de cette édition",
@@ -178,7 +185,9 @@
       "no_live_edition": "Les inscriptions ne sont pas ouvertes.",
       "missing_fields": "Complétez tous les champs obligatoires.",
       "server_error": "Une erreur est survenue."
-    }
+    },
+    "externalTitle": "Inscription sur la plateforme officielle du colloque",
+    "externalCta": "Accéder à l'inscription"
   },
   "submission": {
     "title": "Nouvelle soumission",
@@ -246,7 +255,9 @@
         "already_submitted": "Un fichier a déjà été déposé pour cette étape.",
         "server_error": "Le dépôt n’a pas pu être enregistré. Réessayez plus tard."
       }
-    }
+    },
+    "externalTitle": "Dépôt sur la plateforme officielle du colloque",
+    "externalCta": "Déposer ma contribution"
   },
   "about": {
     "title": "Descriptif du colloque",
@@ -267,6 +278,7 @@
     "subtitle": "Une question sur le colloque ? Écrivez-nous.",
     "email": "E-mail",
     "socials": "Réseaux sociaux",
+    "phone": "Téléphone",
     "organization": "Organisation",
     "socialsEmpty": "Les liens seront publiés prochainement."
   },
@@ -342,11 +354,22 @@
     "registrationRequired": "L'inscription est obligatoire pour participer.",
     "paymentProof": "Un justificatif de paiement est requis.",
     "invitationLetters": "Une lettre d'invitation peut être délivrée.",
-    "languages": { "fr": "français", "en": "anglais", "ar": "arabe" },
+    "languages": {
+      "fr": "français",
+      "en": "anglais",
+      "ar": "arabe"
+    },
     "outcomes": {
       "acceptance": "acceptation",
       "conditional-revision": "révision conditionnelle",
       "rejection": "rejet"
-    }
+    },
+    "centralQuestion": "Question centrale",
+    "objectives": "Objectifs du colloque",
+    "topics": "Thématiques",
+    "submitCta": "Soumettre une contribution",
+    "datesCta": "Voir les dates importantes",
+    "fullPaperMax": "Article complet : {max} pages maximum",
+    "partnerJournalSelection": "Les contributions de grande qualité pourront être sélectionnées pour une éventuelle publication dans des revues partenaires, sous réserve de leurs politiques éditoriales et de leurs procédures d’évaluation."
   }
 }

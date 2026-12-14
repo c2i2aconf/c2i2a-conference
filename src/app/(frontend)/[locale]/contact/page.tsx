@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { Building2, Mail, Share2 } from 'lucide-react'
+import { Building2, Mail, Phone, Share2 } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { getLiveEdition, getSiteSettings } from '@/lib/queries'
@@ -31,13 +31,14 @@ export default async function ContactPage({
   const t = await getTranslations({ locale, namespace: 'contact' })
   const [settings, edition] = await Promise.all([getSiteSettings(locale), getLiveEdition(locale)])
   const email = edition?.contactEmail || settings?.contactEmail
+  const phone = edition?.contactPhone
 
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
 
       <section className="container section-pad">
-        <div className="mx-auto grid max-w-4xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`mx-auto grid max-w-4xl gap-6 sm:grid-cols-2 ${phone ? '' : 'lg:grid-cols-3'}`}>
           <Reveal>
             {email ? (
               <a href={`mailto:${email}`} className="block h-full">
@@ -55,6 +56,24 @@ export default async function ContactPage({
               </a>
             ) : null}
           </Reveal>
+
+          {phone && (
+            <Reveal>
+              <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="block h-full">
+                <Card className="academic-card h-full transition-transform hover:-translate-y-1">
+                  <CardContent className="flex h-full flex-col items-center p-8 text-center">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Phone aria-hidden className="h-5 w-5" />
+                    </span>
+                    <h2 className="mt-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                      {t('phone')}
+                    </h2>
+                    <p className="mt-2 font-medium text-foreground">{phone}</p>
+                  </CardContent>
+                </Card>
+              </a>
+            </Reveal>
+          )}
 
           <Reveal delay={0.1}>
             <Card className="academic-card h-full">

@@ -85,6 +85,15 @@ export const ConferenceDetails: CollectionConfig = {
     },
     { name: 'anonymizedReportsReturned', type: 'checkbox', defaultValue: false },
     { name: 'isbnProceedings', type: 'checkbox', defaultValue: false },
+    {
+      name: 'partnerJournalSelection',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Say that selected papers may be proposed to partner journals, subject to each journal’s own review.',
+      },
+    },
     { name: 'registrationRequired', type: 'checkbox', defaultValue: false },
     { name: 'paymentRequired', type: 'checkbox', defaultValue: false },
     { name: 'paymentProofRequired', type: 'checkbox', defaultValue: false },

@@ -56,6 +56,8 @@ export const Sponsors: CollectionConfig = {
       defaultValue: 'organization',
       options: [
         { label: 'Organization', value: 'organization' },
+        { label: 'Research unit', value: 'research-unit' },
+        { label: 'Laboratory', value: 'laboratory' },
         { label: 'Journal / publication', value: 'journal' },
       ],
     },

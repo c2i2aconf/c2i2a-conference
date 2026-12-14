@@ -83,7 +83,7 @@ Test startup fails before Payload connects when the test URL is missing, malform
 - The admin panel is limited to administrators, editors, and reviewers. User records are visible to administrators or their owner, and only administrators can assign roles.
 - Submissions require an authenticated portal account and an enabled edition whose deadline is still in the future. Both the page and server action enforce that rule.
 - Submission ownership is forced by hooks. PDFs are private, limited to 4 MB, and validated by MIME type and PDF signature. Failed submissions clean up their uploaded object.
-- Reviewers can read all submissions but update only status and review notes. A localized decision email is sent once when the final status actually changes.
+- Reviewers see only submissions and files they are assigned to, never the author's identity, and can update only their own open report. Authors see anonymized reports after an editor releases them. A localized decision email is queued once when the final status actually changes.
 - `/account` uses collection access checks and shows only the signed-in user's linked registrations and submissions.
 
 ## Schema and migrations
@@ -96,7 +96,11 @@ npm run migrate:create
 npm run migrate:status
 ```
 
-Commit generated files in `src/migrations/`. Production builds use `npm run ci`, which applies pending migrations before `next build`. Do not run a newly generated initial migration against an existing unmanaged database whose tables already exist; use a clean production database or establish a migration baseline first.
+Commit generated files in `src/migrations/`. Production builds use `npm run ci`, which applies pending migrations before `next build`. If the target database carries a dev-mode schema push (`payload_migrations.batch = -1`), `npm run ci` stops the build without migrating; reconcile the migration history before deploying. Do not run a newly generated initial migration against an existing unmanaged database whose tables already exist; use a clean production database or establish a migration baseline first.
+
+### Refresh the ICAIA 2027 edition
+
+After applying the contact-field migration to the intended CMS database, run `npm run seed:icaia2027` to import the official 2027 dates, tracks, organizers and contacts and close local intake. The command updates the 2027 records only and preserves existing conference policy and fees. Run the import before publishing the refreshed build so prerendered pages use the new content. Treat it as a one-time import: a later run overwrites the 2027 edition text, organizers, contacts, committees and partners with the Sciencesconf values, so make subsequent editorial changes in `/admin` only.
 
 ## Deployment
 
@@ -104,8 +108,9 @@ The intended production topology is a Vercel project named `c2i2a-conference`, a
 
 1. Authenticate and link with the Vercel CLI.
 2. Provision Neon and private Blob resources for the project.
-3. Configure all required variables for Production and Preview. Use distinct secrets/databases when previews must be isolated.
-4. Deploy a preview and verify public routes, `/admin`, email, author/reviewer workflows, files, metadata, `sitemap.xml`, and `robots.txt`.
-5. Apply migrations, run `npm run seed`, create the first production administrator interactively, set `NEXT_PUBLIC_SERVER_URL` to the generated production URL, and deploy to production.
+3. Configure all required variables for Production and Preview. Production builds fail early unless `DATABASE_URL`, `PAYLOAD_SECRET`, `EMAIL_OUTBOX_ENCRYPTION_KEY` (32 bytes, hex or base64), `RESEND_API_KEY` and `CRON_SECRET` are set. Use distinct secrets/databases when previews must be isolated.
+4. Deploy a preview. The build (`npm run ci`) applies pending migrations to that environment's database, so do not run them separately first. Verify public routes, `/admin`, email, author/reviewer workflows, files, metadata, `sitemap.xml`, and `robots.txt`.
+5. On a new, empty production database only, run `npm run seed` once after the first deployment; for an existing database run `npm run seed:icaia2027` instead. Create the first production administrator interactively, set `NEXT_PUBLIC_SERVER_URL` to the production URL, and redeploy.
+6. `vercel.json` schedules the email-outbox worker (`/internal/email-outbox/run`) once a day, which is the most frequent schedule the Vercel Hobby plan allows. On a paid plan, shorten it (for example `*/10 * * * *`) so failed emails retry within minutes. Check the project's Cron Jobs tab after the first production deployment.
 
-The seed is safe to rerun and creates localized site settings, an archived edition, a usable live edition, and submission controls.
+The full seed is idempotent and creates localized site settings, the 2024 and 2025 archives, and the live 2027 edition with both intake gates closed.

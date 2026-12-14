@@ -30,6 +30,12 @@ export const ThematicAxes: CollectionConfig = {
     },
     { name: 'title', type: 'text', required: true, localized: true },
     { name: 'description', type: 'textarea', localized: true },
+    {
+      name: 'topics',
+      type: 'array',
+      admin: { description: 'Detailed topics covered by this track, in display order.' },
+      fields: [{ name: 'label', type: 'text', required: true, localized: true }],
+    },
     { name: 'order', type: 'number', required: true, defaultValue: 0 },
   ],
 }

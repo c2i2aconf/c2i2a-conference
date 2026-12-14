@@ -1,10 +1,10 @@
 /**
  * Seed script — populates the database with:
  *  - the real C2I2A 2024 program (migrated from sciencesconf.org) as an archived edition
- *  - the current ICAIA 2027 edition from its supplied argumentaire
+ *  - the current ICAIA 2027 edition from Sciencesconf and the supplied argumentaire
  *
  * Usage:  npm run seed        (requires DATABASE_URL to point to your Neon DB)
- * Idempotent: skips editions that already exist.
+ * Use npm run seed:icaia2027 to update the 2027 edition only.
  */
 import 'dotenv/config'
 
@@ -15,8 +15,23 @@ import { seedC2I2A2024 } from './c2i2a2024'
 import { seedICAIA2025 } from './icaia2025'
 import { seedICAIA2027 } from './icaia2027'
 
+const seedCurrentEdition = async (payload: Awaited<ReturnType<typeof getPayload>>) => {
+  const result = await seedICAIA2027(payload)
+  payload.logger.info(
+    `  ✓ ICAIA 2027 (${result.editionCreated ? 'created' : 'updated'}; ` +
+      `${result.importantDatesCreated + result.importantDatesUpdated} dates, ` +
+      `${result.thematicAxesCreated + result.thematicAxesUpdated} thematic tracks, ` +
+      `${result.detailsCreated ? 'created' : 'updated policy on'} conference details, ` +
+      `${result.committeesCreated} committees and ${result.partnersCreated} partners created)`,
+  )
+}
+
 const seed = async () => {
   const payload = await getPayload({ config })
+  if (process.argv.includes('--icaia2027-only')) {
+    await seedCurrentEdition(payload)
+    return
+  }
 
   payload.logger.info('🌱 Seeding C2I2A…')
 
@@ -70,16 +85,10 @@ const seed = async () => {
       `${seeded2025.partnersCreated + seeded2025.partnersUpdated} partners)`,
   )
 
-  const seeded2027 = await seedICAIA2027(payload)
-  payload.logger.info(
-    `  ✓ ICAIA 2027 (${seeded2027.editionCreated ? 'created' : 'updated'}; ` +
-      `${seeded2027.importantDatesCreated + seeded2027.importantDatesUpdated} dates, ` +
-      `${seeded2027.thematicAxesCreated + seeded2027.thematicAxesUpdated} thematic axes, ` +
-      `${seeded2027.detailsCreated ? 'created' : 'updated'} conference details)`,
-  )
+  await seedCurrentEdition(payload)
 
   payload.logger.info('✅ Seed complete')
-  process.exit(0)
 }
 
 await seed()
+process.exit(0)
