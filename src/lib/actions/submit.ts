@@ -1,12 +1,13 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
+import { createLocalReq, getPayload } from 'payload'
 
 import configPromise from '@payload-config'
 import { submissionReceivedEmail } from '@/emails/templates'
 import { enqueueEmail, processEmailOutbox } from '@/lib/email-outbox'
 import { withPayloadTransaction } from '@/lib/payload-transaction'
+import { requireSubmissionClassification } from '@/lib/workflow-boundary'
 import { getLiveEdition } from '../queries'
 import {
   hasPdfSignature,
@@ -20,6 +21,7 @@ export type SubmitResult = {
   error?:
     | 'unauthorized'
     | 'missing_fields'
+    | 'invalid_classification'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -38,6 +40,9 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
     const title = (formData.get('title') as string)?.trim()
     const abstract = (formData.get('abstract') as string)?.trim()
     const file = formData.get('file') as File | null
+    const trackValue = Number(formData.get('track'))
+    const track = Number.isInteger(trackValue) && trackValue > 0 ? trackValue : undefined
+    const contributionType = (formData.get('contributionType') as string | null)?.trim() || undefined
 
     if (!title || !abstract || !file || file.size === 0) {
       return { success: false, error: 'missing_fields' }
@@ -53,6 +58,13 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
 
     if (!isSubmissionWindowOpen(edition)) {
       return { success: false, error: 'submissions_closed' }
+    }
+
+    try {
+      const checkReq = await createLocalReq({ user }, payload)
+      await requireSubmissionClassification(checkReq, edition.id, track, contributionType)
+    } catch {
+      return { success: false, error: 'invalid_classification' }
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
@@ -85,6 +97,7 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           collection: 'submissions',
           data: {
             edition: edition.id, author: user.id, title, abstract, file: uploaded.id,
+            track, contributionType,
             locale, reviewState: 'unassigned', status: 'pending',
           },
           user, overrideAccess: false, req,

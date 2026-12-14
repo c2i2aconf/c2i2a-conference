@@ -11,7 +11,7 @@ import { SubmissionForm } from '@/components/sections/SubmissionForm'
 import { Countdown } from '@/components/sections/Countdown'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { getLiveEdition } from '@/lib/queries'
+import { getConferenceDetails, getLiveEdition, getThematicAxes } from '@/lib/queries'
 import { isSubmissionWindowOpen } from '@/lib/workflow-policy'
 
 export async function generateMetadata({
@@ -36,6 +36,17 @@ export default async function SubmissionPage({
 
   const edition = await getLiveEdition(locale)
   const submissionsOpen = isSubmissionWindowOpen(edition)
+
+  const [axes, details] = edition && submissionsOpen
+    ? await Promise.all([getThematicAxes(edition.id, locale), getConferenceDetails(edition.id, locale)])
+    : [[], null]
+  const tracks = axes.map((axis) => ({
+    value: String(axis.id),
+    label: axis.code ? `${axis.code}. ${axis.title}` : axis.title,
+  }))
+  const contributionTypes = (details?.contributionTypes ?? [])
+    .filter((type) => type.code)
+    .map((type) => ({ value: type.code, label: type.label || type.code }))
 
   let user = null
   try {
@@ -82,7 +93,7 @@ export default async function SubmissionPage({
               </p>
               <Countdown target={edition!.submissionDeadline!} tone="card" />
             </div>
-            <SubmissionForm />
+            <SubmissionForm tracks={tracks} contributionTypes={contributionTypes} />
           </div>
         ) : (
           <Card className="mx-auto max-w-md">

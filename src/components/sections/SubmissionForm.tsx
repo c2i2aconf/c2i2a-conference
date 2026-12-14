@@ -10,7 +10,18 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 
-export function SubmissionForm() {
+export type SubmissionChoice = { value: string; label: string }
+
+const selectClassName =
+  'border-input bg-transparent focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50'
+
+export function SubmissionForm({
+  tracks = [],
+  contributionTypes = [],
+}: {
+  tracks?: SubmissionChoice[]
+  contributionTypes?: SubmissionChoice[]
+}) {
   const t = useTranslations('submission')
   const locale = useLocale() as 'fr' | 'en'
   const [status, setStatus] = React.useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -51,6 +62,52 @@ export function SubmissionForm() {
             <Label htmlFor="title">{t('paperTitle')} *</Label>
             <Input id="title" name="title" required disabled={status === 'loading'} />
           </div>
+
+          {tracks.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="track">{t('track')} *</Label>
+              <select
+                id="track"
+                name="track"
+                required
+                defaultValue=""
+                disabled={status === 'loading'}
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  {t('trackPlaceholder')}
+                </option>
+                {tracks.map((track) => (
+                  <option key={track.value} value={track.value}>
+                    {track.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {contributionTypes.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="contributionType">{t('contributionType')} *</Label>
+              <select
+                id="contributionType"
+                name="contributionType"
+                required
+                defaultValue=""
+                disabled={status === 'loading'}
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  {t('contributionTypePlaceholder')}
+                </option>
+                {contributionTypes.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="abstract">{t('abstract')} *</Label>

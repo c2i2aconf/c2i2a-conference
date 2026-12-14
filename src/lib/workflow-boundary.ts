@@ -73,3 +73,58 @@ export async function requireAnyOpenSubmissionEdition(req: PayloadRequest) {
     throw new APIError('Submissions are closed.', 400, undefined, true)
   }
 }
+
+/**
+ * Checks the track (thematic axis) and contribution type chosen for a new submission.
+ * Each choice is required only when the edition defines options for it, so editions
+ * without axes or contribution types keep the plain title/abstract/file intake.
+ */
+export async function requireSubmissionClassification(
+  req: PayloadRequest,
+  editionID: number,
+  trackValue: unknown,
+  contributionTypeValue: unknown,
+): Promise<{ track: number | null; contributionType: string | null }> {
+  const axes = await req.payload.find({
+    collection: 'thematic-axes',
+    depth: 0,
+    limit: 100,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    where: { edition: { equals: editionID } },
+  })
+  const trackID = relationshipID(trackValue)
+  if (axes.docs.length > 0) {
+    if (trackID === null || !axes.docs.some((axis) => axis.id === trackID)) {
+      throw new APIError('Choose one of this edition’s tracks.', 400, undefined, true)
+    }
+  } else if (trackID !== null) {
+    throw new APIError('This edition has no tracks to choose from.', 400, undefined, true)
+  }
+
+  const details = await req.payload.find({
+    collection: 'conference-details',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: { edition: { equals: editionID } },
+  })
+  const codes = (details.docs[0]?.contributionTypes ?? [])
+    .map((type) => type.code?.trim())
+    .filter((code): code is string => Boolean(code))
+  const contributionType =
+    typeof contributionTypeValue === 'string' && contributionTypeValue.trim()
+      ? contributionTypeValue.trim()
+      : null
+  if (codes.length > 0) {
+    if (!contributionType || !codes.includes(contributionType)) {
+      throw new APIError('Choose one of this edition’s contribution types.', 400, undefined, true)
+    }
+  } else if (contributionType) {
+    throw new APIError('This edition has no contribution types to choose from.', 400, undefined, true)
+  }
+
+  return { track: axes.docs.length > 0 ? trackID : null, contributionType: codes.length > 0 ? contributionType : null }
+}

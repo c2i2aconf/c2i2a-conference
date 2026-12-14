@@ -2,7 +2,11 @@ import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
 import { submissionDecisionEmail } from '@/emails/templates'
 import { enqueueEmail } from '@/lib/email-outbox'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
-import { relationshipID, requireOpenSubmissionEdition } from '@/lib/workflow-boundary'
+import {
+  relationshipID,
+  requireOpenSubmissionEdition,
+  requireSubmissionClassification,
+} from '@/lib/workflow-boundary'
 
 import {
   canReadSubmissionAuthor,
@@ -71,6 +75,28 @@ export const Submissions: CollectionConfig = {
       type: 'textarea',
       required: true,
       access: { update: isAdminField },
+    },
+    {
+      name: 'track',
+      label: 'Track',
+      type: 'relationship',
+      relationTo: 'thematic-axes',
+      index: true,
+      access: { update: isAdminField },
+      admin: {
+        description: 'Thematic axis chosen by the author. Required when the edition defines tracks.',
+      },
+    },
+    {
+      name: 'contributionType',
+      label: 'Contribution type',
+      type: 'text',
+      index: true,
+      access: { update: isAdminField },
+      admin: {
+        description:
+          'Code of a contribution type from the edition’s conference details. Required when the edition defines types.',
+      },
     },
     {
       name: 'file',
@@ -212,7 +238,13 @@ export const Submissions: CollectionConfig = {
         if (!title || !abstract) {
           throw new APIError('A title and abstract are required.', 400, undefined, true)
         }
-        await requireOpenSubmissionEdition(req, data.edition)
+        const edition = await requireOpenSubmissionEdition(req, data.edition)
+        const classification = await requireSubmissionClassification(
+          req,
+          edition.id,
+          data.track,
+          data.contributionType,
+        )
 
         if (req.user && req.user.role !== 'admin') {
           const fileID = relationshipID(data.file)
@@ -238,6 +270,7 @@ export const Submissions: CollectionConfig = {
           return {
             ...data,
             abstract,
+            ...classification,
             author: req.user.id,
             authorDecisionComments: undefined,
             reviewNotes: undefined,
@@ -246,7 +279,7 @@ export const Submissions: CollectionConfig = {
             title,
           }
         }
-        return { ...data, abstract, title }
+        return { ...data, ...classification, abstract, title }
       },
     ],
     afterChange: [
