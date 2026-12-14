@@ -187,7 +187,9 @@
       "server_error": "An error occurred."
     },
     "externalTitle": "Register on the official conference platform",
-    "externalCta": "Go to registration"
+    "externalCta": "Go to registration",
+    "downloadInvitation": "Download the letter (PDF)",
+    "downloadCertificate": "Download the certificate of participation (PDF)"
   },
   "submission": {
     "title": "New submission",

@@ -207,6 +207,15 @@ export default async function AccountPage({
                         {reg.status}
                       </Badge>
                       <p>{typeof reg.edition === 'object' ? reg.edition.title : reg.edition}</p>
+                      {reg.status === 'confirmed' && reg.checkedIn ? (
+                        <a
+                          href={`/${locale}/account/documents/certificate/${reg.id}`}
+                          download
+                          className="block font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          {tReg('downloadCertificate')}
+                        </a>
+                      ) : null}
                       {reg.feeCategory && (
                         <>
                           <p>
@@ -263,6 +272,13 @@ export default async function AccountPage({
                                   {letter.recipientName} · {letter.recipientEmail}
                                 </p>
                                 <p className="whitespace-pre-wrap">{letter.body}</p>
+                                <a
+                                  href={`/${locale}/account/documents/invitation/${letter.id}`}
+                                  download
+                                  className="font-medium text-primary underline-offset-4 hover:underline"
+                                >
+                                  {tReg('downloadInvitation')}
+                                </a>
                                 <time dateTime={letter.issuedAt ?? undefined}>
                                   {letter.issuedAt
                                     ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
