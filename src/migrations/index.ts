@@ -10,6 +10,7 @@ import * as migration_20261213_220552_icaia_2027_contact from './20261213_220552
 import * as migration_20261213_225524_icaia_2027_official_links_and_content from './20261213_225524_icaia_2027_official_links_and_content';
 import * as migration_20261214_154459_submission_track_contribution_type from './20261214_154459_submission_track_contribution_type';
 import * as migration_20261214_155516_two_stage_submission from './20261214_155516_two_stage_submission';
+import * as migration_20261214_155933_submission_authors from './20261214_155933_submission_authors';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261214_155516_two_stage_submission.up,
     down: migration_20261214_155516_two_stage_submission.down,
-    name: '20261214_155516_two_stage_submission'
+    name: '20261214_155516_two_stage_submission',
+  },
+  {
+    up: migration_20261214_155933_submission_authors.up,
+    down: migration_20261214_155933_submission_authors.down,
+    name: '20261214_155933_submission_authors'
   },
 ];

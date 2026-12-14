@@ -7,6 +7,7 @@ import configPromise from '@payload-config'
 import { submissionReceivedEmail } from '@/emails/templates'
 import { enqueueEmail, processEmailOutbox } from '@/lib/email-outbox'
 import { withPayloadTransaction } from '@/lib/payload-transaction'
+import { normalizeSubmissionAuthors, type SubmissionAuthor } from '@/lib/submission-authors'
 import { requireSubmissionClassification } from '@/lib/workflow-boundary'
 import { getLiveEdition } from '../queries'
 import {
@@ -22,6 +23,7 @@ export type SubmitResult = {
     | 'unauthorized'
     | 'missing_fields'
     | 'invalid_classification'
+    | 'invalid_authors'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -43,6 +45,16 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
     const trackValue = Number(formData.get('track'))
     const track = Number.isInteger(trackValue) && trackValue > 0 ? trackValue : undefined
     const contributionType = (formData.get('contributionType') as string | null)?.trim() || undefined
+
+    let authors: SubmissionAuthor[] | undefined
+    const authorsValue = formData.get('authors')
+    if (typeof authorsValue === 'string' && authorsValue.trim()) {
+      try {
+        authors = normalizeSubmissionAuthors(JSON.parse(authorsValue), null)
+      } catch {
+        return { success: false, error: 'invalid_authors' }
+      }
+    }
 
     if (!title || !abstract || !file || file.size === 0) {
       return { success: false, error: 'missing_fields' }
@@ -97,7 +109,7 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           collection: 'submissions',
           data: {
             edition: edition.id, author: user.id, title, abstract, file: uploaded.id,
-            track, contributionType,
+            track, contributionType, authors,
             locale, reviewState: 'unassigned', status: 'pending',
           },
           user, overrideAccess: false, req,

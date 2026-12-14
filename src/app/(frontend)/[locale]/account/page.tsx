@@ -323,6 +323,11 @@ export default async function AccountPage({
                             <p className="text-muted-foreground">{sub.authorDecisionComments}</p>
                           </div>
                         ) : null}
+                        {sub.authors?.length ? (
+                          <p className="text-xs text-muted-foreground">
+                            {sub.authors.map((coauthor) => coauthor.name).join(', ')}
+                          </p>
+                        ) : null}
                         {sub.stage === 'abstract' && sub.status === 'pending' ? (
                           <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
                             <p className="font-medium">{tSub('abstractStage')}</p>

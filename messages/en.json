@@ -216,7 +216,8 @@
       "no_live_edition": "No active edition is available.",
       "submissions_closed": "Submissions are closed.",
       "server_error": "An error occurred. Please try again later.",
-      "invalid_classification": "Choose one of this edition's tracks and contribution types."
+      "invalid_classification": "Choose one of this edition's tracks and contribution types.",
+      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone."
     },
     "status": {
       "pending": "Pending",
@@ -271,7 +272,20 @@
     "abstractPending": "Your extended abstract is under evaluation.",
     "abstractAccepted": "Extended abstract accepted. Please upload the full paper now.",
     "fullPaperDeadline": "Full paper deadline: {deadline}",
-    "fullPaperSubmitted": "Full paper submitted."
+    "fullPaperSubmitted": "Full paper submitted.",
+    "authors": {
+      "legend": "Authors (cover sheet)",
+      "hint": "In paper order. Reviewers do not see this information.",
+      "author": "Author {number}",
+      "remove": "Remove author {number}",
+      "name": "Full name",
+      "email": "Email",
+      "affiliation": "Affiliation",
+      "country": "Country",
+      "corresponding": "Corresponding author",
+      "presenter": "Will present at the conference",
+      "add": "Add a co-author"
+    }
   },
   "about": {
     "title": "Conference description",
