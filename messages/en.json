@@ -255,14 +255,23 @@
         "unauthorized": "Sign in with the author account that owns this submission.",
         "missing_fields": "Select a file.",
         "invalid_file": "Select a valid PDF file no larger than 4 MB.",
-        "not_open": "This revision round is no longer open.",
-        "not_accepted": "Final editorial acceptance is required.",
+        "not_open": "This upload stage is no longer open.",
+        "not_accepted": "This stage first requires the committee’s acceptance.",
         "already_submitted": "A file has already been submitted for this stage.",
         "server_error": "The upload could not be saved. Please try again later."
-      }
+      },
+      "fullPaperFile": "Anonymized full paper (PDF)",
+      "fullPaperSuccess": "Full paper submitted."
     },
     "externalTitle": "Submit on the official conference platform",
-    "externalCta": "Submit my contribution"
+    "externalCta": "Submit my contribution",
+    "fileAbstract": "Extended abstract (PDF)",
+    "twoStageNotice": "This edition uses a two-stage process: send an extended abstract first. If it is accepted, you will upload the full paper from your account, under the same submission.",
+    "abstractStage": "Stage: extended abstract",
+    "abstractPending": "Your extended abstract is under evaluation.",
+    "abstractAccepted": "Extended abstract accepted. Please upload the full paper now.",
+    "fullPaperDeadline": "Full paper deadline: {deadline}",
+    "fullPaperSubmitted": "Full paper submitted."
   },
   "about": {
     "title": "Conference description",

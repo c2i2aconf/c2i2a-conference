@@ -323,6 +323,39 @@ export default async function AccountPage({
                             <p className="text-muted-foreground">{sub.authorDecisionComments}</p>
                           </div>
                         ) : null}
+                        {sub.stage === 'abstract' && sub.status === 'pending' ? (
+                          <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+                            <p className="font-medium">{tSub('abstractStage')}</p>
+                            {sub.abstractDecision === 'accepted' ? (
+                              <div className="mt-3">
+                                <p className="mb-2 text-muted-foreground">
+                                  {tSub('abstractAccepted')}
+                                </p>
+                                {typeof sub.edition === 'object' && sub.edition?.fullPaperDeadline ? (
+                                  <p className="mb-3 font-medium">
+                                    {tSub('fullPaperDeadline', {
+                                      deadline: new Intl.DateTimeFormat(
+                                        locale === 'fr' ? 'fr-FR' : 'en-GB',
+                                        {
+                                          dateStyle: 'long',
+                                          timeStyle: 'short',
+                                          timeZone: 'Europe/Paris',
+                                        },
+                                      ).format(new Date(sub.edition.fullPaperDeadline)),
+                                    })}
+                                  </p>
+                                ) : null}
+                                <WorkflowUploadForm kind="full-paper" submission={sub.id} />
+                              </div>
+                            ) : (
+                              <p className="mt-2 text-muted-foreground">{tSub('abstractPending')}</p>
+                            )}
+                          </div>
+                        ) : sub.fullPaperSubmittedAt ? (
+                          <p className="text-green-700 dark:text-green-400">
+                            {tSub('fullPaperSubmitted')}
+                          </p>
+                        ) : null}
                         {(safeReviewsBySubmission.get(sub.id) ?? []).map((review, index) => (
                           <div key={index} className="rounded-lg border border-border p-4">
                             <p className="font-medium">

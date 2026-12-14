@@ -18,9 +18,11 @@ const selectClassName =
 export function SubmissionForm({
   tracks = [],
   contributionTypes = [],
+  twoStage = false,
 }: {
   tracks?: SubmissionChoice[]
   contributionTypes?: SubmissionChoice[]
+  twoStage?: boolean
 }) {
   const t = useTranslations('submission')
   const locale = useLocale() as 'fr' | 'en'
@@ -58,6 +60,11 @@ export function SubmissionForm({
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
+          {twoStage ? (
+            <p className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+              {t('twoStageNotice')}
+            </p>
+          ) : null}
           <div className="space-y-2">
             <Label htmlFor="title">{t('paperTitle')} *</Label>
             <Input id="title" name="title" required disabled={status === 'loading'} />
@@ -122,7 +129,7 @@ export function SubmissionForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="file">{t('file')} *</Label>
+            <Label htmlFor="file">{t(twoStage ? 'fileAbstract' : 'file')} *</Label>
             <label
               htmlFor="file"
               className="flex cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border px-4 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"

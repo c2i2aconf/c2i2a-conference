@@ -93,7 +93,11 @@ export default async function SubmissionPage({
               </p>
               <Countdown target={edition!.submissionDeadline!} tone="card" />
             </div>
-            <SubmissionForm tracks={tracks} contributionTypes={contributionTypes} />
+            <SubmissionForm
+              tracks={tracks}
+              contributionTypes={contributionTypes}
+              twoStage={edition?.submissionMode === 'two-stage'}
+            />
           </div>
         ) : (
           <Card className="mx-auto max-w-md">

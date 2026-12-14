@@ -92,6 +92,15 @@ export async function validateReviewAssignment({
     req,
   })
 
+  if (operation === 'create' && submission.stage === 'abstract') {
+    throw new APIError(
+      'Reviewers can be assigned once the full paper has been submitted.',
+      409,
+      undefined,
+      true,
+    )
+  }
+
   if (operation === 'create' && submission.status !== 'pending') {
     throw new APIError(
       'Reviewers can be assigned only while editorial review is pending.',

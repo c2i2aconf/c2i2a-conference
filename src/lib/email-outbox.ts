@@ -15,6 +15,7 @@ export type EmailEventType =
   | 'magic-link'
   | 'submission-decision'
   | 'revision-request'
+  | 'abstract-accepted'
 
 export type EmailMessage = { from?: string; to: string; subject: string; html: string }
 

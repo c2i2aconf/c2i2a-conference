@@ -26,7 +26,7 @@ export const EmailOutbox: CollectionConfig = {
     { name: 'eventKey', type: 'text', required: true, unique: true, index: true },
     {
       name: 'eventType', type: 'select', required: true, index: true,
-      options: ['registration-confirmation', 'submission-receipt', 'magic-link', 'submission-decision', 'revision-request'],
+      options: ['registration-confirmation', 'submission-receipt', 'magic-link', 'submission-decision', 'revision-request', 'abstract-accepted'],
     },
     {
       name: 'status', type: 'select', required: true, defaultValue: 'pending', index: true,
