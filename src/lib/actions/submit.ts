@@ -30,6 +30,7 @@ export type SubmitResult = {
     | 'invalid_classification'
     | 'invalid_authors'
     | 'invalid_declarations'
+    | 'presenter_limit'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -154,6 +155,9 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
 
     return { success: true }
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Presenters:')) {
+      return { success: false, error: 'presenter_limit' }
+    }
     console.error('Submission error', error)
     return { success: false, error: 'server_error' }
   }

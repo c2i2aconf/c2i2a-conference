@@ -218,7 +218,8 @@
       "server_error": "An error occurred. Please try again later.",
       "invalid_classification": "Choose one of this edition's tracks and contribution types.",
       "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone.",
-      "invalid_declarations": "Confirm the work is original and state your use of generative AI (with a description if it went beyond language editing)."
+      "invalid_declarations": "Confirm the work is original and state your use of generative AI (with a description if it went beyond language editing).",
+      "presenter_limit": "A presenter of this paper already presents two papers in this edition. Choose another presenter."
     },
     "status": {
       "pending": "Pending",
