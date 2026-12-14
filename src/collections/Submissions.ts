@@ -2,6 +2,7 @@ import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
 import { abstractAcceptedEmail, submissionDecisionEmail } from '@/emails/templates'
 import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
+import { MAX_SUBMISSION_AUTHORS, normalizeSubmissionAuthors } from '@/lib/submission-authors'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
 import {
   relationshipID,
@@ -102,6 +103,27 @@ export const Submissions: CollectionConfig = {
         description:
           'Code of a contribution type from the edition’s conference details. Required when the edition defines types.',
       },
+    },
+    {
+      // Cover sheet. Kept off the reviewer view (blind review) by field read access.
+      name: 'authors',
+      label: 'Authors (cover sheet)',
+      type: 'array',
+      maxRows: MAX_SUBMISSION_AUTHORS,
+      access: { read: canReadSubmissionAuthor, update: isAdminOrEditorField },
+      admin: {
+        description:
+          'In paper order. Exactly one corresponding author; presenting authors are the ones who will present at the conference.',
+        initCollapsed: false,
+      },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'email', type: 'email' },
+        { name: 'affiliation', type: 'text' },
+        { name: 'country', type: 'text' },
+        { name: 'corresponding', type: 'checkbox', defaultValue: false },
+        { name: 'presenter', type: 'checkbox', defaultValue: false },
+      ],
     },
     {
       name: 'file',
@@ -328,9 +350,24 @@ export const Submissions: CollectionConfig = {
           data.track,
           data.contributionType,
         )
+        const accountHolder =
+          req.user && req.user.role !== 'admin'
+            ? await req.payload.findByID({
+                collection: 'users',
+                id: req.user.id,
+                depth: 0,
+                overrideAccess: true,
+                req,
+              })
+            : null
+        const authors =
+          accountHolder || data.authors?.length
+            ? normalizeSubmissionAuthors(data.authors, accountHolder)
+            : data.authors
         const twoStage = edition.submissionMode === 'two-stage'
         const intake = {
           ...classification,
+          authors,
           abstractDecision: twoStage ? ('pending' as const) : null,
           abstractFile: null,
           fullPaperSubmittedAt: null,

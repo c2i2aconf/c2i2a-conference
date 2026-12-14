@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { SubmissionAuthorsFieldset, type AuthorRow } from '@/components/sections/SubmissionAuthorsFieldset'
 
 export type SubmissionChoice = { value: string; label: string }
 
@@ -19,7 +20,9 @@ export function SubmissionForm({
   tracks = [],
   contributionTypes = [],
   twoStage = false,
+  defaultAuthor,
 }: {
+  defaultAuthor?: Partial<AuthorRow>
   tracks?: SubmissionChoice[]
   contributionTypes?: SubmissionChoice[]
   twoStage?: boolean
@@ -69,6 +72,8 @@ export function SubmissionForm({
             <Label htmlFor="title">{t('paperTitle')} *</Label>
             <Input id="title" name="title" required disabled={status === 'loading'} />
           </div>
+
+          <SubmissionAuthorsFieldset defaultAuthor={defaultAuthor} disabled={status === 'loading'} />
 
           {tracks.length > 0 && (
             <div className="space-y-2">

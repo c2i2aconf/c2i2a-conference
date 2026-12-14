@@ -548,6 +548,20 @@ export interface Submission {
    */
   contributionType?: string | null;
   /**
+   * In paper order. Exactly one corresponding author; presenting authors are the ones who will present at the conference.
+   */
+  authors?:
+    | {
+        name: string;
+        email?: string | null;
+        affiliation?: string | null;
+        country?: string | null;
+        corresponding?: boolean | null;
+        presenter?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.
    */
   file: number | SubmissionFile;
@@ -1132,6 +1146,17 @@ export interface SubmissionsSelect<T extends boolean = true> {
   abstract?: T;
   track?: T;
   contributionType?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        affiliation?: T;
+        country?: T;
+        corresponding?: T;
+        presenter?: T;
+        id?: T;
+      };
   file?: T;
   stage?: T;
   abstractDecision?: T;
