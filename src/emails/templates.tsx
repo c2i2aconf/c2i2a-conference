@@ -127,8 +127,15 @@ export async function registrationEmail(locale: Locale, firstName: string, signI
   )
 }
 
-export async function submissionReceivedEmail(locale: Locale, title: string) {
+export async function submissionReceivedEmail(
+  locale: Locale,
+  title: string,
+  submissionID?: number,
+  stage: 'abstract' | 'full-paper' = 'full-paper',
+) {
   const fr = locale === 'fr'
+  const what =
+    stage === 'abstract' ? (fr ? 'votre résumé étendu' : 'your extended abstract') : fr ? 'votre soumission' : 'your submission'
   return render(
     <EmailLayout
       preview={fr ? 'Soumission C2I2A reçue' : 'C2I2A submission received'}
@@ -136,9 +143,16 @@ export async function submissionReceivedEmail(locale: Locale, title: string) {
     >
       <Text>
         {fr
-          ? `Nous avons bien reçu votre soumission « ${title} ». Le comité scientifique vous notifiera après relecture.`
-          : `We have received your submission “${title}”. The scientific committee will notify you after review.`}
+          ? `Nous avons bien reçu ${what} « ${title} ». Le comité scientifique vous notifiera après relecture.`
+          : `We have received ${what} “${title}”. The scientific committee will notify you after review.`}
       </Text>
+      {submissionID ? (
+        <Text style={{ fontWeight: 700 }}>
+          {fr
+            ? `Numéro de soumission : ${submissionID}. Rappelez-le dans vos échanges avec le comité.`
+            : `Submission number: ${submissionID}. Please quote it when you contact the committee.`}
+        </Text>
+      ) : null}
     </EmailLayout>,
   )
 }
