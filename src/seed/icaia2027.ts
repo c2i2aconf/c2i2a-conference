@@ -231,7 +231,7 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
   return withPayloadTransaction(payload, {}, (req) => importICAIA2027(payload, req))
 }
 
-async function importICAIA2027(
+export async function importICAIA2027(
   payload: Payload,
   req: PayloadRequest,
 ): Promise<ICAIA2027SeedResult> {
