@@ -40,13 +40,13 @@ const seed = async () => {
     slug: 'site-settings',
     locale: 'fr',
     data: {
-      siteName: settingsFr.siteName || 'C2I2A',
+      siteName: settingsFr.siteName || 'ICAIA',
       siteTagline:
         settingsFr.siteTagline ||
         "Colloque International sur l'Intelligence Artificielle et ses Applications",
       organizationName: settingsFr.organizationName || 'HEEC Marrakech',
       organizationAddress: settingsFr.organizationAddress || 'Marrakech, Maroc',
-      copyrightText: settingsFr.copyrightText || 'C2I2A — HEEC Marrakech',
+      copyrightText: settingsFr.copyrightText || 'ICAIA — HEEC Marrakech',
     },
   })
   const settingsEn = await payload.findGlobal({ slug: 'site-settings', locale: 'en' })
@@ -54,13 +54,13 @@ const seed = async () => {
     slug: 'site-settings',
     locale: 'en',
     data: {
-      siteName: settingsEn.siteName || 'C2I2A',
+      siteName: settingsEn.siteName || 'ICAIA',
       siteTagline:
         settingsEn.siteTagline ||
         'International Conference on Artificial Intelligence and its Applications',
       organizationName: settingsEn.organizationName || 'HEEC Marrakech',
       organizationAddress: settingsEn.organizationAddress || 'Marrakech, Morocco',
-      copyrightText: settingsEn.copyrightText || 'C2I2A — HEEC Marrakech',
+      copyrightText: settingsEn.copyrightText || 'ICAIA — HEEC Marrakech',
     },
   })
   payload.logger.info('  ✓ Site settings')
