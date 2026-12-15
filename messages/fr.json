@@ -145,6 +145,7 @@
     "feeCategory": "Catégorie tarifaire",
     "feeCurrency": "Devise proposée pour cette catégorie",
     "categoryCurrency": "Devise principale de la catégorie",
+    "registrationStates": {"pending": "En attente", "confirmed": "Confirmée", "cancelled": "Annulée"},
     "accountRegistration": "Connectez-vous à votre compte pour vous inscrire",
     "proofUpload": "Justificatif de paiement ({formats} ; maximum 4 Mo)",
     "submitProof": "Envoyer le justificatif",

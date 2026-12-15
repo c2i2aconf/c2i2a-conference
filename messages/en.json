@@ -145,6 +145,7 @@
     "feeCategory": "Fee category",
     "feeCurrency": "Currency offered for this category",
     "categoryCurrency": "Category's primary currency",
+    "registrationStates": {"pending": "Pending", "confirmed": "Confirmed", "cancelled": "Cancelled"},
     "accountRegistration": "Sign in to your account to register",
     "proofUpload": "Payment proof ({formats}; maximum 4 MB)",
     "submitProof": "Submit payment proof",
