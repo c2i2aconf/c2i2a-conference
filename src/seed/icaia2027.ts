@@ -489,6 +489,9 @@ export async function importICAIA2027(
     registrationRequired: true,
     paymentRequired: true,
     paymentProofRequired: true,
+    // Argumentaire §7: payment by bank transfer or on site, then the proof is sent to the
+    // organizing committee. It names no file format, so accept the usual receipt formats.
+    paymentProofFormats: ['pdf', 'jpeg', 'png'] as ('pdf' | 'jpeg' | 'png')[],
     invitationLettersAvailable: true,
     registrationFees: registrationFees.map(({ en: _en, ...item }) => ({ ...item })),
   }
