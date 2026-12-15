@@ -255,14 +255,23 @@
         "unauthorized": "Connectez-vous avec le compte auteur propriétaire de la soumission.",
         "missing_fields": "Sélectionnez un fichier.",
         "invalid_file": "Sélectionnez un fichier PDF valide de 4 Mo maximum.",
-        "not_open": "Ce tour de révision n’est plus ouvert.",
-        "not_accepted": "L’acceptation éditoriale définitive est requise.",
+        "not_open": "Cette étape de dépôt n’est plus ouverte.",
+        "not_accepted": "Cette étape demande d’abord une acceptation du comité.",
         "already_submitted": "Un fichier a déjà été déposé pour cette étape.",
         "server_error": "Le dépôt n’a pas pu être enregistré. Réessayez plus tard."
-      }
+      },
+      "fullPaperFile": "Article complet anonymisé (PDF)",
+      "fullPaperSuccess": "Article complet déposé."
     },
     "externalTitle": "Dépôt sur la plateforme officielle du colloque",
-    "externalCta": "Déposer ma contribution"
+    "externalCta": "Déposer ma contribution",
+    "fileAbstract": "Résumé étendu (PDF)",
+    "twoStageNotice": "Pour cette édition, le dépôt se fait en deux temps : envoyez d’abord un résumé étendu. S’il est accepté, vous déposerez l’article complet depuis votre espace, sous la même soumission.",
+    "abstractStage": "Étape : résumé étendu",
+    "abstractPending": "Votre résumé étendu est en cours d’évaluation.",
+    "abstractAccepted": "Résumé étendu accepté. Déposez maintenant l’article complet.",
+    "fullPaperDeadline": "Date limite pour l’article complet : {deadline}",
+    "fullPaperSubmitted": "Article complet déposé."
   },
   "about": {
     "title": "Descriptif du colloque",

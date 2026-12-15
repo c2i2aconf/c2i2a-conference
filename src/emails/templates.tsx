@@ -266,3 +266,59 @@ export async function revisionRequestEmail({
     </EmailLayout>,
   )
 }
+
+export async function abstractAcceptedEmail({
+  accountUrl,
+  decisionComments,
+  deadline,
+  locale,
+  title,
+}: {
+  accountUrl: string
+  decisionComments?: string | null
+  deadline?: string | null
+  locale: Locale
+  title: string
+}) {
+  const fr = locale === 'fr'
+  const formattedDeadline = deadline
+    ? new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'Europe/Paris',
+      }).format(new Date(deadline))
+    : null
+  return render(
+    <EmailLayout
+      preview={fr ? 'Votre résumé étendu est accepté' : 'Your extended abstract is accepted'}
+      title={fr ? 'Résumé étendu accepté' : 'Extended abstract accepted'}
+    >
+      <Text>
+        {fr
+          ? `Votre résumé étendu « ${title} » est accepté. Merci de déposer l’article complet depuis votre espace, sous la même soumission.`
+          : `Your extended abstract “${title}” is accepted. Please upload the full paper from your account, under the same submission.`}
+      </Text>
+      {decisionComments ? (
+        <Section style={{ borderLeft: '3px solid #d5a72e', paddingLeft: '16px' }}>
+          <Text>{decisionComments}</Text>
+        </Section>
+      ) : null}
+      {formattedDeadline ? (
+        <Text>{fr ? `Date limite : ${formattedDeadline}` : `Deadline: ${formattedDeadline}`}</Text>
+      ) : null}
+      <Section style={{ textAlign: 'center', margin: '28px 0' }}>
+        <Button
+          href={accountUrl}
+          style={{
+            backgroundColor: '#2455a4',
+            borderRadius: '8px',
+            color: '#fff',
+            padding: '12px 20px',
+          }}
+        >
+          {fr ? 'Déposer l’article complet' : 'Upload the full paper'}
+        </Button>
+      </Section>
+    </EmailLayout>,
+  )
+}

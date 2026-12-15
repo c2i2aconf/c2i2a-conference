@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
-import { submissionDecisionEmail } from '@/emails/templates'
+import { abstractAcceptedEmail, submissionDecisionEmail } from '@/emails/templates'
 import { enqueueEmail } from '@/lib/email-outbox'
+import { getServerURL } from '@/lib/server-url'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
 import {
   relationshipID,
@@ -27,7 +28,11 @@ import {
 const canReadAuthorDecisionComments: FieldAccess = ({ doc, req: { user } }) => {
   if (user?.role === 'admin' || user?.role === 'editor') return true
   return (
-    doc?.status === 'revision-required' || doc?.status === 'accepted' || doc?.status === 'rejected'
+    doc?.status === 'revision-required' ||
+    doc?.status === 'accepted' ||
+    doc?.status === 'rejected' ||
+    // Comments on an accepted abstract stay visible only until the full paper is in.
+    (doc?.stage === 'abstract' && doc?.abstractDecision === 'accepted')
   )
 }
 
@@ -104,6 +109,53 @@ export const Submissions: CollectionConfig = {
       relationTo: 'submission-files',
       required: true,
       access: { update: isAdminField },
+      admin: {
+        description:
+          'The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.',
+      },
+    },
+    {
+      // Set by hooks only: the create hook picks it from the edition, the full-paper upload moves it on.
+      name: 'stage',
+      type: 'select',
+      defaultValue: 'full-paper',
+      index: true,
+      options: [
+        { label: 'Extended abstract', value: 'abstract' },
+        { label: 'Full paper', value: 'full-paper' },
+      ],
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'abstractDecision',
+      label: 'Extended abstract decision',
+      type: 'select',
+      options: [
+        { label: 'Pending', value: 'pending' },
+        { label: 'Accepted: full paper invited', value: 'accepted' },
+        { label: 'Rejected', value: 'rejected' },
+      ],
+      access: { update: isAdminOrEditorField },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Two-stage editions only. Accepting invites the author to upload the full paper; rejecting closes the submission.',
+        condition: (data) => Boolean(data?.abstractDecision),
+      },
+    },
+    {
+      name: 'abstractFile',
+      label: 'Extended abstract',
+      type: 'upload',
+      relationTo: 'submission-files',
+      access: { read: canReadSubmissionAuthor, update: () => false },
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.abstractFile) },
+    },
+    {
+      name: 'fullPaperSubmittedAt',
+      type: 'date',
+      access: { update: () => false },
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.fullPaperSubmittedAt) },
     },
     {
       name: 'locale',
@@ -195,8 +247,35 @@ export const Submissions: CollectionConfig = {
       async ({ data, originalDoc, req, operation }) => {
         if (!data) return data
         if (operation === 'update') {
+          const abstractStage = originalDoc?.stage === 'abstract'
+          const previousDecision = originalDoc?.abstractDecision
+          // In the abstract stage, rejecting the submission and rejecting the abstract are one decision.
+          if (abstractStage && data.status === 'rejected' && previousDecision === 'pending') {
+            data.abstractDecision = 'rejected'
+          }
+          const nextDecision = data.abstractDecision ?? previousDecision
+          if (nextDecision !== previousDecision) {
+            const editorialAbstractDecision =
+              (req.user?.role === 'admin' || req.user?.role === 'editor') &&
+              abstractStage &&
+              previousDecision === 'pending' &&
+              originalDoc?.status === 'pending' &&
+              (nextDecision === 'accepted' || nextDecision === 'rejected')
+            if (!editorialAbstractDecision) {
+              throw new APIError('Invalid extended abstract decision.', 409, undefined, true)
+            }
+            if (nextDecision === 'rejected') data.status = 'rejected'
+          }
           const previousStatus = originalDoc?.status
           const nextStatus = data.status ?? previousStatus
+          if (abstractStage && nextStatus !== previousStatus && nextDecision !== 'rejected') {
+            throw new APIError(
+              'An extended abstract can only be rejected; accept it to invite the full paper.',
+              409,
+              undefined,
+              true,
+            )
+          }
           if (nextStatus !== previousStatus) {
             await lockSubmission(req, originalDoc.id)
             const current = await req.payload.findByID({
@@ -217,7 +296,8 @@ export const Submissions: CollectionConfig = {
               ((previousStatus === 'pending' &&
                 (nextStatus === 'accepted' || nextStatus === 'rejected') &&
                 originalDoc?.reviewState === 'ready-for-decision') ||
-                (previousStatus === 'revision-required' && nextStatus === 'rejected'))
+                (previousStatus === 'revision-required' && nextStatus === 'rejected') ||
+                (abstractStage && previousStatus === 'pending' && nextStatus === 'rejected'))
             if (!internalTransition && !editorialDecision) {
               throw new APIError('Invalid editorial workflow transition.', 409, undefined, true)
             }
@@ -228,6 +308,9 @@ export const Submissions: CollectionConfig = {
               cameraReadyFile: originalDoc?.cameraReadyFile,
               cameraReadySubmittedAt: originalDoc?.cameraReadySubmittedAt,
               reviewState: originalDoc?.reviewState,
+              stage: originalDoc?.stage,
+              abstractFile: originalDoc?.abstractFile,
+              fullPaperSubmittedAt: originalDoc?.fullPaperSubmittedAt,
             }
           }
           return data
@@ -245,6 +328,14 @@ export const Submissions: CollectionConfig = {
           data.track,
           data.contributionType,
         )
+        const twoStage = edition.submissionMode === 'two-stage'
+        const intake = {
+          ...classification,
+          abstractDecision: twoStage ? ('pending' as const) : null,
+          abstractFile: null,
+          fullPaperSubmittedAt: null,
+          stage: twoStage ? ('abstract' as const) : ('full-paper' as const),
+        }
 
         if (req.user && req.user.role !== 'admin') {
           const fileID = relationshipID(data.file)
@@ -270,7 +361,7 @@ export const Submissions: CollectionConfig = {
           return {
             ...data,
             abstract,
-            ...classification,
+            ...intake,
             author: req.user.id,
             authorDecisionComments: undefined,
             reviewNotes: undefined,
@@ -279,11 +370,54 @@ export const Submissions: CollectionConfig = {
             title,
           }
         }
-        return { ...data, ...classification, abstract, title }
+        return { ...data, ...intake, abstract, title }
       },
     ],
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
+        if (
+          operation === 'update' &&
+          previousDoc?.abstractDecision !== 'accepted' &&
+          doc.abstractDecision === 'accepted'
+        ) {
+          const authorID = relationshipID(doc.author)
+          const author =
+            authorID === null
+              ? null
+              : await req.payload.findByID({ collection: 'users', id: authorID, overrideAccess: true, req })
+          const edition =
+            relationshipID(doc.edition) === null
+              ? null
+              : await req.payload.findByID({
+                  collection: 'editions',
+                  id: relationshipID(doc.edition)!,
+                  depth: 0,
+                  overrideAccess: true,
+                  req,
+                })
+          if (author) {
+            const locale = doc.locale === 'en' ? 'en' : 'fr'
+            await enqueueEmail({
+              req,
+              eventKey: `abstract-accepted:${doc.id}`,
+              eventType: 'abstract-accepted',
+              message: {
+                to: author.email,
+                subject:
+                  doc.locale === 'en'
+                    ? 'Extended abstract accepted: please send your full paper'
+                    : 'Résumé étendu accepté : merci d’envoyer votre article complet',
+                html: await abstractAcceptedEmail({
+                  accountUrl: `${getServerURL()}/${locale}/account`,
+                  deadline: edition?.fullPaperDeadline,
+                  locale,
+                  title: doc.title,
+                  decisionComments: doc.authorDecisionComments,
+                }),
+              },
+            })
+          }
+        }
         if (
           operation === 'update' &&
           previousDoc?.status !== doc.status &&

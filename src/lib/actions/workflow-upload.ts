@@ -77,11 +77,11 @@ async function uploadWorkflowManuscript({
     return { success: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
-    if (/already been submitted|already submitted/i.test(message)) {
+    if (/already been submitted|already submitted|duplicate|unique/i.test(message)) {
       return { success: false, error: 'already_submitted' }
     }
     if (/not open|deadline/i.test(message)) return { success: false, error: 'not_open' }
-    if (/acceptance|accepted submission/i.test(message)) {
+    if (/acceptance|accepted submission|accepted extended abstract/i.test(message)) {
       return { success: false, error: 'not_accepted' }
     }
     console.error('Workflow manuscript upload error', error)
@@ -116,6 +116,20 @@ export async function uploadCameraReadyManuscript(
   return uploadWorkflowManuscript({
     file: formData.get('file') as File | null,
     kind: 'camera-ready',
+    locale,
+    submission: submissionID,
+  })
+}
+
+export async function uploadFullPaperManuscript(
+  formData: FormData,
+  locale: 'fr' | 'en',
+): Promise<WorkflowUploadResult> {
+  const submissionID = Number(formData.get('submission'))
+  if (!Number.isInteger(submissionID)) return { success: false, error: 'missing_fields' }
+  return uploadWorkflowManuscript({
+    file: formData.get('file') as File | null,
+    kind: 'full-paper',
     locale,
     submission: submissionID,
   })

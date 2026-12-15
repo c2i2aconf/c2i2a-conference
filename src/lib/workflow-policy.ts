@@ -1,7 +1,7 @@
 export const MAGIC_LINK_EMAIL_LIMIT = 3
 export const MAGIC_LINK_IP_LIMIT = 20
 export const SUBMISSION_FILE_LIMIT = 4 * 1024 * 1024
-export const SUBMISSION_FILE_KINDS = ['original-review', 'revision', 'camera-ready'] as const
+export const SUBMISSION_FILE_KINDS = ['original-review', 'full-paper', 'revision', 'camera-ready'] as const
 export type SubmissionFileKind = (typeof SUBMISSION_FILE_KINDS)[number]
 
 export const REVIEW_RECOMMENDATIONS = ['accept', 'revision', 'reject'] as const
