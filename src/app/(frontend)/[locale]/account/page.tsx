@@ -132,7 +132,9 @@ export default async function AccountPage({
           submission: true,
           submittedAt: true,
         },
-        sort: 'reviewerNumber',
+        // Authors may not read reviewerNumber (reviewer identity stays hidden), and
+        // Payload refuses to sort by a field the user cannot read.
+        sort: 'submittedAt',
         user,
         where: {
           and: [{ submission: { in: submissionIDs } }, { status: { equals: 'completed' } }],

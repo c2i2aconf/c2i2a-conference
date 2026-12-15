@@ -53,7 +53,12 @@ async function createUser(role: User['role']) {
   return user
 }
 
-async function createSubmission(author: User, edition: number, label: string) {
+async function createSubmission(
+  author: User,
+  edition: number,
+  label: string,
+  authors?: Submission['authors'],
+) {
   const pdf = createMinimalPDFBuffer()
   const file = await payload.create({
     collection: 'submission-files',
@@ -72,6 +77,7 @@ async function createSubmission(author: User, edition: number, label: string) {
     data: {
       abstract: `Abstract ${label}`,
       author: author.id,
+      ...(authors ? { authors } : {}),
       edition,
       file: file.id,
       locale: 'en',
@@ -507,6 +513,42 @@ describe('ICAIA peer-review workflow', () => {
     ).toMatchObject({
       status: 'revision-required',
     })
+  })
+
+  it('persists the editor decision and releases both reviews to the author', async () => {
+    // Co-authors matter: releasing the reports used to re-save the submission in parallel.
+    const decided = await createSubmission(authorB, editionB, 'decision', [
+      { name: 'Author B', email: authorB.email, affiliation: 'HEEC', corresponding: true, presenter: true },
+      { name: 'Co Author', email: `co-${suffix}@example.com`, affiliation: 'UCA' },
+    ])
+    const first = await assign(editor, reviewerA, '1', decided, editionB)
+    const second = await assign(editor, reviewerC, '2', decided, editionB)
+    for (const [assignment, reviewer] of [[first, reviewerA], [second, reviewerC]] as const) {
+      await payload.update({
+        collection: 'reviewer-assignments',
+        id: assignment.id,
+        data: { authorComments: 'Clear and sound.', recommendation: 'accept', status: 'completed' },
+        overrideAccess: false,
+        user: reviewer,
+      })
+    }
+    await payload.update({
+      collection: 'submissions',
+      id: decided.id,
+      data: { status: 'accepted' },
+      overrideAccess: false,
+      user: editor,
+    })
+    expect(
+      await payload.findByID({ collection: 'submissions', id: decided.id, overrideAccess: true }),
+    ).toMatchObject({ status: 'accepted' })
+    const released = await payload.find({
+      collection: 'reviewer-assignments',
+      overrideAccess: true,
+      where: { submission: { equals: decided.id } },
+    })
+    expect(released.docs).toHaveLength(2)
+    expect(released.docs.every((doc) => Boolean(doc.releasedToAuthorAt))).toBe(true)
   })
 
   afterAll(async () => {
