@@ -117,7 +117,7 @@ describe('Payload access and ownership hooks', () => {
           size: 8,
         },
         payload: {
-          find: async () => ({ totalDocs: 1 }),
+          find: async () => ({ totalDocs: 1, docs: [] }),
           findByID: async ({ collection }: { collection: string }) =>
             collection === 'editions'
               ? {

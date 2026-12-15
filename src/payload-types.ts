@@ -531,6 +531,14 @@ export interface Submission {
   author: number | User;
   title: string;
   abstract: string;
+  /**
+   * Thematic axis chosen by the author. Required when the edition defines tracks.
+   */
+  track?: (number | null) | ThematicAx;
+  /**
+   * Code of a contribution type from the edition’s conference details. Required when the edition defines types.
+   */
+  contributionType?: string | null;
   file: number | SubmissionFile;
   locale: 'fr' | 'en';
   status: 'pending' | 'revision-required' | 'accepted' | 'rejected';
@@ -540,6 +548,32 @@ export interface Submission {
     'unassigned' | 'in-review' | 'ready-for-decision' | 'third-review-recommended' | 'third-review-in-progress';
   cameraReadyFile?: (number | null) | SubmissionFile;
   cameraReadySubmittedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "thematic-axes".
+ */
+export interface ThematicAx {
+  id: number;
+  edition: number | Edition;
+  /**
+   * Stable edition-scoped import key, e.g. AXE-01.
+   */
+  code: string;
+  title: string;
+  description?: string | null;
+  /**
+   * Detailed topics covered by this track, in display order.
+   */
+  topics?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  order: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -726,32 +760,6 @@ export interface Speaker {
   isKeynote?: boolean | null;
   linkedin?: string | null;
   website?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "thematic-axes".
- */
-export interface ThematicAx {
-  id: number;
-  edition: number | Edition;
-  /**
-   * Stable edition-scoped import key, e.g. AXE-01.
-   */
-  code: string;
-  title: string;
-  description?: string | null;
-  /**
-   * Detailed topics covered by this track, in display order.
-   */
-  topics?:
-    | {
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  order: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1099,6 +1107,8 @@ export interface SubmissionsSelect<T extends boolean = true> {
   author?: T;
   title?: T;
   abstract?: T;
+  track?: T;
+  contributionType?: T;
   file?: T;
   locale?: T;
   status?: T;

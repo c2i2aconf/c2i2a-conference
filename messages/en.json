@@ -195,6 +195,10 @@
     "cfp": "The call for papers is open. Submit your abstract as a PDF; the scientific committee will notify you after review.",
     "paperTitle": "Paper title",
     "abstract": "Abstract",
+    "track": "Track",
+    "trackPlaceholder": "Choose a track",
+    "contributionType": "Contribution type",
+    "contributionTypePlaceholder": "Choose a contribution type",
     "file": "File (PDF)",
     "fileHint": "PDF — 4 MB maximum",
     "submit": "Submit",
@@ -211,7 +215,8 @@
       "invalid_file": "Select a valid PDF file no larger than 4 MB.",
       "no_live_edition": "No active edition is available.",
       "submissions_closed": "Submissions are closed.",
-      "server_error": "An error occurred. Please try again later."
+      "server_error": "An error occurred. Please try again later.",
+      "invalid_classification": "Choose one of this edition's tracks and contribution types."
     },
     "status": {
       "pending": "Pending",
