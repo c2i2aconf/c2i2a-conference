@@ -43,7 +43,7 @@ assertProductionEnvironment()
 const configuredFrom = process.env.EMAIL_FROM || 'noreply@c2i2a.vercel.app'
 const fromMatch = configuredFrom.match(/^\s*([^<]+?)\s*<([^>]+)>\s*$/)
 const defaultFromAddress = fromMatch?.[2] || configuredFrom
-const defaultFromName = process.env.EMAIL_FROM_NAME || fromMatch?.[1]?.trim() || 'C2I2A Conference'
+const defaultFromName = process.env.EMAIL_FROM_NAME || fromMatch?.[1]?.trim() || 'ICAIA Conference'
 
 export default buildConfig({
   admin: {
@@ -52,7 +52,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: '— C2I2A',
+      titleSuffix: '— ICAIA',
     },
   },
   collections: [

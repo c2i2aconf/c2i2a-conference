@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { getLiveEdition, getPageBySlug } from '@/lib/queries'
+import { editionBrand } from '@/lib/brand'
+import { getLiveEdition, getPageBySlug, getSiteSettings } from '@/lib/queries'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
@@ -22,7 +23,7 @@ export default async function CustomPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: 'customPage' })
 
-  const edition = await getLiveEdition(locale)
+  const [edition, settings] = await Promise.all([getLiveEdition(locale), getSiteSettings(locale)])
 
   if (!edition) {
     notFound()
@@ -36,7 +37,7 @@ export default async function CustomPage({ params }: Props) {
 
   return (
     <>
-      <PageHero eyebrow={`C2I2A ${edition.year}`} title={page.title} />
+      <PageHero eyebrow={editionBrand(settings?.siteName, edition.year)} title={page.title} />
       <div className="container mx-auto max-w-4xl py-12 md:py-24">
         {page.content ? (
           <div className="rich-text">
