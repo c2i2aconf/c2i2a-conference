@@ -339,6 +339,8 @@
     "email": "E-mail",
     "loginTitle": "Espace auteur",
     "loginSubtitle": "Saisissez votre e-mail : nous vous envoyons un lien magique de connexion. Aucun mot de passe.",
+    "loginCardTitle": "Connexion ou création de compte",
+    "loginCardHint": "Première visite ? Votre compte auteur est créé automatiquement. Le lien reçu par e-mail est valable 30 minutes.",
     "magicLinkSent": "Lien magique envoyé ! Vérifiez votre boîte mail.",
     "devLink": "Mode test (preview) — les e-mails sont désactivés. Cliquez sur ce lien pour vous connecter :",
     "emailPlaceholder": "votre@email.com",

@@ -54,8 +54,8 @@ export function MagicLinkForm({ urlError }: { urlError?: string }) {
   return (
     <Card className="mx-auto max-w-md">
       <CardHeader>
-        <CardTitle>{t('loginTitle')}</CardTitle>
-        <CardDescription>{t('loginSubtitle')}</CardDescription>
+        <CardTitle>{t('loginCardTitle')}</CardTitle>
+        <CardDescription>{t('loginCardHint')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">

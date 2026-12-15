@@ -339,6 +339,8 @@
     "email": "Email",
     "loginTitle": "Author area",
     "loginSubtitle": "Enter your email and we'll send you a magic sign-in link. No password.",
+    "loginCardTitle": "Sign in or create an account",
+    "loginCardHint": "First time here? Your author account is created automatically. The emailed link is valid for 30 minutes.",
     "magicLinkSent": "Magic link sent! Check your inbox.",
     "devLink": "Test mode (preview) — emails are switched off. Click this link to sign in:",
     "emailPlaceholder": "you@email.com",
