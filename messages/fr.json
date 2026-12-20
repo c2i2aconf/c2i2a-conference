@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "C2I2A — Colloque International sur l'Intelligence Artificielle et ses Applications",
-    "description": "C2I2A est un colloque international sur l'intelligence artificielle et ses applications."
+    "title": "ICAIA — Colloque International sur l'Intelligence Artificielle et ses Applications",
+    "description": "ICAIA est un colloque international sur l'intelligence artificielle et ses applications."
   },
   "nav": {
     "home": "Accueil",
@@ -145,6 +145,7 @@
     "feeCategory": "Catégorie tarifaire",
     "feeCurrency": "Devise proposée pour cette catégorie",
     "categoryCurrency": "Devise principale de la catégorie",
+    "registrationStates": {"pending": "En attente", "confirmed": "Confirmée", "cancelled": "Annulée"},
     "accountRegistration": "Connectez-vous à votre compte pour vous inscrire",
     "proofUpload": "Justificatif de paiement ({formats} ; maximum 4 Mo)",
     "submitProof": "Envoyer le justificatif",
@@ -327,7 +328,7 @@
   },
   "archive": {
     "title": "Éditions précédentes",
-    "subtitle": "L'historique du colloque C2I2A, année après année",
+    "subtitle": "L'historique du colloque, de C2I2A à ICAIA, année après année",
     "viewEdition": "Voir l'édition",
     "importantDates": "Dates importantes",
     "empty": "Aucune archive disponible.",
@@ -339,8 +340,11 @@
     "email": "E-mail",
     "loginTitle": "Espace auteur",
     "loginSubtitle": "Saisissez votre e-mail : nous vous envoyons un lien magique de connexion. Aucun mot de passe.",
+    "loginCardTitle": "Connexion ou création de compte",
+    "loginCardHint": "Première visite ? Votre compte auteur est créé automatiquement. Le lien reçu par e-mail est valable 30 minutes.",
+    "magicLinkReady": "Votre lien de connexion est prêt",
     "magicLinkSent": "Lien magique envoyé ! Vérifiez votre boîte mail.",
-    "devLink": "Mode développement — cliquez sur ce lien :",
+    "devLink": "Mode test (preview) — les e-mails sont désactivés. Cliquez sur ce lien pour vous connecter :",
     "emailPlaceholder": "votre@email.com",
     "sendMagicLink": "Recevoir un lien magique",
     "invalidLink": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
