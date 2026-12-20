@@ -6,6 +6,11 @@ import { POST as graphql } from '@/app/(payload)/api/graphql/route'
 import type { PaymentProof, Registration, User } from '@/payload-types'
 import { createMinimalPDFBuffer, createPublishedLiveEdition } from '../helpers/securityFixtures'
 import sharp from 'sharp'
+import { PDFDocument } from 'pdf-lib'
+import {
+  invitationLetterDocument,
+  participationCertificateDocument,
+} from '@/lib/participant-documents'
 
 let payload: Payload
 let owner: User, other: User, reviewer: User, editor: User
@@ -727,6 +732,29 @@ describe('registration payments and organizer invitations', () => {
     )
   })
 
+  it('renders invitation and participation PDFs only for their owner', async () => {
+    const asText = (bytes: Uint8Array) => Buffer.from(bytes).subarray(0, 5).toString('ascii')
+
+    const letterPDF = await invitationLetterDocument(payload, owner, letterID, 'fr')
+    expect(letterPDF?.filename).toBe(`invitation-INV-${letterID}.pdf`)
+    expect(asText(letterPDF!.bytes)).toBe('%PDF-')
+    expect((await PDFDocument.load(letterPDF!.bytes)).getTitle()).toBe('Lettre d’invitation')
+    expect(await invitationLetterDocument(payload, other, letterID, 'fr')).toBeNull()
+    expect(await invitationLetterDocument(payload, reviewer, letterID, 'en')).toBeNull()
+
+    expect(await participationCertificateDocument(payload, owner, registration.id, 'en')).toBeNull()
+    await payload.update({
+      collection: 'registrations',
+      id: registration.id,
+      data: { checkedIn: true },
+      overrideAccess: false,
+      user: editor,
+    })
+    const certificate = await participationCertificateDocument(payload, owner, registration.id, 'en')
+    expect(certificate?.filename).toBe(`certificate-ATT-${registration.id}.pdf`)
+    expect((await PDFDocument.load(certificate!.bytes)).getTitle()).toBe('Certificate of participation')
+    expect(await participationCertificateDocument(payload, other, registration.id, 'en')).toBeNull()
+  })
   afterAll(async () => {
     for (const id of letters)
       await payload.delete({ collection: 'invitation-letters', id, overrideAccess: true })
