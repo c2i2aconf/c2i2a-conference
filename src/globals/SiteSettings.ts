@@ -23,7 +23,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'text',
       required: true,
       localized: true,
-      defaultValue: 'C2I2A',
+      defaultValue: 'ICAIA',
     },
     {
       name: 'siteTagline',

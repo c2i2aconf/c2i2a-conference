@@ -139,6 +139,7 @@ describe('Payload access and ownership hooks', () => {
           abstract: 'Abstract',
           author: 999,
           edition: 3,
+          declarations: { originalWork: true, aiUse: 'none' },
           file: 5,
           title: 'Paper',
         },

@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "C2I2A — International Conference on Artificial Intelligence and its Applications",
-    "description": "C2I2A is an international conference on artificial intelligence and its applications."
+    "title": "ICAIA — International Conference on Artificial Intelligence and its Applications",
+    "description": "ICAIA is an international conference on artificial intelligence and its applications."
   },
   "nav": {
     "home": "Home",
@@ -145,6 +145,7 @@
     "feeCategory": "Fee category",
     "feeCurrency": "Currency offered for this category",
     "categoryCurrency": "Category's primary currency",
+    "registrationStates": {"pending": "Pending", "confirmed": "Confirmed", "cancelled": "Cancelled"},
     "accountRegistration": "Sign in to your account to register",
     "proofUpload": "Payment proof ({formats}; maximum 4 MB)",
     "submitProof": "Submit payment proof",
@@ -187,20 +188,22 @@
       "server_error": "An error occurred."
     },
     "externalTitle": "Register on the official conference platform",
-    "externalCta": "Go to registration"
+    "externalCta": "Go to registration",
+    "downloadInvitation": "Download the letter (PDF)",
+    "downloadCertificate": "Download the certificate of participation (PDF)"
   },
   "submission": {
     "title": "New submission",
     "subtitle": "Submit your abstract or paper",
-    "cfp": "The call for papers is open. Submit your abstract as a PDF; the scientific committee will notify you after review.",
+    "cfp": "The call for papers is open. Submit your abstract as a PDF or DOCX; the scientific committee will notify you after review.",
     "paperTitle": "Paper title",
     "abstract": "Abstract",
     "track": "Track",
     "trackPlaceholder": "Choose a track",
     "contributionType": "Contribution type",
     "contributionTypePlaceholder": "Choose a contribution type",
-    "file": "File (PDF)",
-    "fileHint": "PDF — 4 MB maximum",
+    "file": "File (PDF or DOCX)",
+    "fileHint": "PDF or DOCX — 4 MB maximum. Author names are removed from DOCX properties.",
     "submit": "Submit",
     "success": "Submission received! You will be notified after review.",
     "signInTitle": "Sign-in required",
@@ -212,11 +215,14 @@
     "errors": {
       "unauthorized": "Sign in to submit a paper.",
       "missing_fields": "Complete every required field.",
-      "invalid_file": "Select a valid PDF file no larger than 4 MB.",
+      "invalid_file": "Select a valid PDF or DOCX file no larger than 4 MB.",
       "no_live_edition": "No active edition is available.",
       "submissions_closed": "Submissions are closed.",
       "server_error": "An error occurred. Please try again later.",
-      "invalid_classification": "Choose one of this edition's tracks and contribution types."
+      "invalid_classification": "Choose one of this edition's tracks and contribution types.",
+      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone.",
+      "invalid_declarations": "Confirm the work is original and state your use of generative AI (with a description if it went beyond language editing).",
+      "presenter_limit": "A presenter of this paper already presents two papers in this edition. Choose another presenter."
     },
     "status": {
       "pending": "Pending",
@@ -245,24 +251,57 @@
     "cameraReadyRequired": "Upload the final camera-ready manuscript now.",
     "cameraReadySubmitted": "Your final camera-ready manuscript has been submitted.",
     "workflowUpload": {
-      "revisionFile": "Revised anonymized manuscript (PDF)",
-      "cameraReadyFile": "Final camera-ready manuscript (PDF)",
-      "fileHint": "Valid PDF — 4 MB maximum. Upload is final for this stage.",
+      "revisionFile": "Revised anonymized manuscript (PDF or DOCX)",
+      "cameraReadyFile": "Final camera-ready manuscript (PDF or DOCX)",
+      "fileHint": "Valid PDF or DOCX — 4 MB maximum. Upload is final for this stage.",
       "submit": "Upload",
       "revisionSuccess": "Revision submitted.",
       "cameraReadySuccess": "Camera-ready manuscript submitted.",
       "errors": {
         "unauthorized": "Sign in with the author account that owns this submission.",
         "missing_fields": "Select a file.",
-        "invalid_file": "Select a valid PDF file no larger than 4 MB.",
-        "not_open": "This revision round is no longer open.",
-        "not_accepted": "Final editorial acceptance is required.",
+        "invalid_file": "Select a valid PDF or DOCX file no larger than 4 MB.",
+        "not_open": "This upload stage is no longer open.",
+        "not_accepted": "This stage first requires the committee’s acceptance.",
         "already_submitted": "A file has already been submitted for this stage.",
         "server_error": "The upload could not be saved. Please try again later."
-      }
+      },
+      "fullPaperFile": "Anonymized full paper (PDF or DOCX)",
+      "fullPaperSuccess": "Full paper submitted."
     },
     "externalTitle": "Submit on the official conference platform",
-    "externalCta": "Submit my contribution"
+    "externalCta": "Submit my contribution",
+    "fileAbstract": "Extended abstract (PDF or DOCX)",
+    "twoStageNotice": "This edition uses a two-stage process: send an extended abstract first. If it is accepted, you will upload the full paper from your account, under the same submission.",
+    "abstractStage": "Stage: extended abstract",
+    "abstractPending": "Your extended abstract is under evaluation.",
+    "abstractAccepted": "Extended abstract accepted. Please upload the full paper now.",
+    "fullPaperDeadline": "Full paper deadline: {deadline}",
+    "fullPaperSubmitted": "Full paper submitted.",
+    "authors": {
+      "legend": "Authors (cover sheet)",
+      "hint": "In paper order. Reviewers do not see this information.",
+      "author": "Author {number}",
+      "remove": "Remove author {number}",
+      "name": "Full name",
+      "email": "Email",
+      "affiliation": "Affiliation",
+      "country": "Country",
+      "corresponding": "Corresponding author",
+      "presenter": "Will present at the conference",
+      "add": "Add a co-author"
+    },
+    "declarations": {
+      "legend": "Declarations",
+      "originalWork": "I confirm that this work is original, unpublished and not under review elsewhere.",
+      "aiUse": "Did you use generative AI to prepare this work?",
+      "aiUseOptions": {
+        "none": "No",
+        "language-editing": "Yes, for language editing only",
+        "substantive": "Yes, beyond language editing"
+      },
+      "aiUseDetails": "Name the tool and describe its use"
+    }
   },
   "about": {
     "title": "Conference description",
@@ -289,7 +328,7 @@
   },
   "archive": {
     "title": "Past editions",
-    "subtitle": "The history of the C2I2A conference, year after year",
+    "subtitle": "The history of the conference, from C2I2A to ICAIA, year after year",
     "viewEdition": "View edition",
     "importantDates": "Important dates",
     "empty": "No archive available.",
@@ -301,8 +340,11 @@
     "email": "Email",
     "loginTitle": "Author area",
     "loginSubtitle": "Enter your email and we'll send you a magic sign-in link. No password.",
+    "loginCardTitle": "Sign in or create an account",
+    "loginCardHint": "First time here? Your author account is created automatically. The emailed link is valid for 30 minutes.",
+    "magicLinkReady": "Your sign-in link is ready",
     "magicLinkSent": "Magic link sent! Check your inbox.",
-    "devLink": "Development mode — click this link:",
+    "devLink": "Test mode (preview) — emails are switched off. Click this link to sign in:",
     "emailPlaceholder": "you@email.com",
     "sendMagicLink": "Send me a magic link",
     "invalidLink": "This link is invalid or has expired. Please request a new one.",

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { BRAND_NAME } from '@/lib/brand'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { Mail, MapPin, Phone } from 'lucide-react'
 
@@ -54,8 +55,8 @@ export async function Footer() {
       <div className="container grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.15fr] lg:py-16">
         <div>
           <p className="font-display text-2xl font-bold text-white">
-            {siteSettings?.siteName || 'C2I2A'}
-            {edition?.year ? <span className="text-accent"> {edition.year}</span> : null}
+            {siteSettings?.siteName || BRAND_NAME}
+            {edition?.year ? <span className="text-accent">’{String(edition.year).slice(-2)}</span> : null}
           </p>
           {siteSettings?.siteTagline && <p className="mt-3 text-sm">{siteSettings.siteTagline}</p>}
           {siteSettings?.organizationName ? (
@@ -160,7 +161,7 @@ export async function Footer() {
       <div className="border-t border-white/10 py-6 text-center text-xs">
         <p>
           &copy; {new Date().getFullYear()}{' '}
-          {siteSettings?.copyrightText || siteSettings?.siteName || 'C2I2A'}. {t('rights')}.
+          {siteSettings?.copyrightText || siteSettings?.siteName || BRAND_NAME}. {t('rights')}.
         </p>
       </div>
     </footer>

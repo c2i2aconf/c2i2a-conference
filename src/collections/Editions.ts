@@ -254,6 +254,30 @@ export const Editions: CollectionConfig = {
       },
     },
     {
+      name: 'submissionMode',
+      type: 'select',
+      defaultValue: 'single',
+      options: [
+        { label: 'Single stage (full paper)', value: 'single' },
+        { label: 'Two stages (extended abstract, then full paper)', value: 'two-stage' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Two stages: authors first send an extended abstract. Once it is accepted, they upload the full paper under the same submission.',
+      },
+    },
+    {
+      name: 'fullPaperDeadline',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Optional. Full papers for accepted abstracts close at this exact time.',
+        condition: (_, siblingData) => siblingData?.submissionMode === 'two-stage',
+      },
+    },
+    {
       name: 'registrationEnabled',
       type: 'checkbox',
       defaultValue: false,

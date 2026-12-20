@@ -5,8 +5,8 @@ import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
 import configPromise from '@payload-config'
+import { prepareManuscript, safeManuscriptName } from '@/lib/manuscript-file'
 import {
-  hasPdfSignature,
   isPortalRole,
   SUBMISSION_FILE_LIMIT,
   type SubmissionFileKind,
@@ -22,14 +22,6 @@ export type WorkflowUploadResult = {
     | 'not_accepted'
     | 'already_submitted'
     | 'server_error'
-}
-
-function safePDFName(file: File, fallback: string) {
-  const base = file.name
-    .replace(/\.pdf$/i, '')
-    .replace(/[^a-zA-Z0-9_-]+/g, '-')
-    .slice(0, 80)
-  return `${base || fallback}.pdf`
 }
 
 async function uploadWorkflowManuscript({
@@ -50,11 +42,9 @@ async function uploadWorkflowManuscript({
     const { user } = await payload.auth({ headers: await headers() })
     if (!user || !isPortalRole(user.role)) return { success: false, error: 'unauthorized' }
     if (!file || file.size === 0) return { success: false, error: 'missing_fields' }
-    if (file.type !== 'application/pdf' || file.size > SUBMISSION_FILE_LIMIT) {
-      return { success: false, error: 'invalid_file' }
-    }
-    const buffer = Buffer.from(await file.arrayBuffer())
-    if (!hasPdfSignature(buffer)) return { success: false, error: 'invalid_file' }
+    if (file.size > SUBMISSION_FILE_LIMIT) return { success: false, error: 'invalid_file' }
+    const manuscript = prepareManuscript(Buffer.from(await file.arrayBuffer()))
+    if (!manuscript) return { success: false, error: 'invalid_file' }
 
     await payload.create({
       collection: 'submission-files',
@@ -65,10 +55,10 @@ async function uploadWorkflowManuscript({
         submission,
       },
       file: {
-        data: buffer,
-        mimetype: 'application/pdf',
-        name: safePDFName(file, kind),
-        size: file.size,
+        data: manuscript.data,
+        mimetype: manuscript.mimetype,
+        name: safeManuscriptName(file.name, kind, manuscript.extension),
+        size: manuscript.data.length,
       },
       overrideAccess: false,
       user,
@@ -77,11 +67,11 @@ async function uploadWorkflowManuscript({
     return { success: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
-    if (/already been submitted|already submitted/i.test(message)) {
+    if (/already been submitted|already submitted|duplicate|unique/i.test(message)) {
       return { success: false, error: 'already_submitted' }
     }
     if (/not open|deadline/i.test(message)) return { success: false, error: 'not_open' }
-    if (/acceptance|accepted submission/i.test(message)) {
+    if (/acceptance|accepted submission|accepted extended abstract/i.test(message)) {
       return { success: false, error: 'not_accepted' }
     }
     console.error('Workflow manuscript upload error', error)
@@ -116,6 +106,20 @@ export async function uploadCameraReadyManuscript(
   return uploadWorkflowManuscript({
     file: formData.get('file') as File | null,
     kind: 'camera-ready',
+    locale,
+    submission: submissionID,
+  })
+}
+
+export async function uploadFullPaperManuscript(
+  formData: FormData,
+  locale: 'fr' | 'en',
+): Promise<WorkflowUploadResult> {
+  const submissionID = Number(formData.get('submission'))
+  if (!Number.isInteger(submissionID)) return { success: false, error: 'missing_fields' }
+  return uploadWorkflowManuscript({
+    file: formData.get('file') as File | null,
+    kind: 'full-paper',
     locale,
     submission: submissionID,
   })
