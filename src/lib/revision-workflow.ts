@@ -34,12 +34,17 @@ export async function getLatestSubmittedRevisionRound(req: PayloadRequest, submi
   return result.docs[0] ?? null
 }
 
+export const SKIP_REVIEW_STATE_RECOMPUTE = 'skipReviewStateRecompute'
+
 export async function releaseCompletedReviews(req: PayloadRequest, submissionID: number) {
-  await req.payload.update({
+  // One assignment at a time, inside the decision's transaction. A bulk update runs each
+  // document's hooks in parallel and reports failures in its result instead of throwing,
+  // which silently rolled back the editor's decision.
+  const pending = await req.payload.find({
     collection: 'reviewer-assignments',
-    data: { releasedToAuthorAt: new Date().toISOString() },
-    context: { [REVISION_TRANSITION_CONTEXT]: true },
+    depth: 0,
     overrideAccess: true,
+    pagination: false,
     req,
     where: {
       and: [
@@ -49,6 +54,18 @@ export async function releaseCompletedReviews(req: PayloadRequest, submissionID:
       ],
     },
   })
+  const releasedAt = new Date().toISOString()
+  for (const assignment of pending.docs) {
+    await req.payload.update({
+      collection: 'reviewer-assignments',
+      id: assignment.id,
+      data: { releasedToAuthorAt: releasedAt },
+      // Releasing reports does not change the review state of the submission.
+      context: { [REVISION_TRANSITION_CONTEXT]: true, [SKIP_REVIEW_STATE_RECOMPUTE]: true },
+      overrideAccess: true,
+      req,
+    })
+  }
 }
 
 export async function validateRevisionRound({

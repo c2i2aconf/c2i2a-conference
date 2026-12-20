@@ -9,6 +9,11 @@ import { enqueueEmail, processEmailOutbox } from '@/lib/email-outbox'
 import { withPayloadTransaction } from '@/lib/payload-transaction'
 import { prepareManuscript, safeManuscriptName } from '@/lib/manuscript-file'
 import { normalizeSubmissionAuthors, type SubmissionAuthor } from '@/lib/submission-authors'
+import {
+  declarationsFromForm,
+  normalizeSubmissionDeclarations,
+  type SubmissionDeclarations,
+} from '@/lib/submission-declarations'
 import { requireSubmissionClassification } from '@/lib/workflow-boundary'
 import { getLiveEdition } from '../queries'
 import {
@@ -24,6 +29,8 @@ export type SubmitResult = {
     | 'missing_fields'
     | 'invalid_classification'
     | 'invalid_authors'
+    | 'invalid_declarations'
+    | 'presenter_limit'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -54,6 +61,13 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
       } catch {
         return { success: false, error: 'invalid_authors' }
       }
+    }
+
+    let declarations: SubmissionDeclarations
+    try {
+      declarations = normalizeSubmissionDeclarations(declarationsFromForm(formData))
+    } catch {
+      return { success: false, error: 'invalid_declarations' }
     }
 
     if (!title || !abstract || !file || file.size === 0) {
@@ -104,7 +118,7 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           collection: 'submissions',
           data: {
             edition: edition.id, author: user.id, title, abstract, file: uploaded.id,
-            track, contributionType, authors,
+            track, contributionType, authors, declarations,
             locale, reviewState: 'unassigned', status: 'pending',
           },
           user, overrideAccess: false, req,
@@ -114,8 +128,13 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           req, eventKey: key, eventType: 'submission-receipt',
           message: {
             to: user.email,
-            subject: locale === 'fr' ? 'Soumission reçue — C2I2A' : 'Submission received — C2I2A',
-            html: await submissionReceivedEmail(locale, title),
+            subject: locale === 'fr' ? 'Soumission reçue — ICAIA' : 'Submission received — ICAIA',
+            html: await submissionReceivedEmail(
+              locale,
+              title,
+              submission.id,
+              submission.stage === 'abstract' ? 'abstract' : 'full-paper',
+            ),
           },
         })
         return key
@@ -136,6 +155,9 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
 
     return { success: true }
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Presenters:')) {
+      return { success: false, error: 'presenter_limit' }
+    }
     console.error('Submission error', error)
     return { success: false, error: 'server_error' }
   }

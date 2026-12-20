@@ -37,7 +37,7 @@ export function MagicLinkForm({ urlError }: { urlError?: string }) {
       <Card className="mx-auto max-w-md border-primary/30">
         <CardContent className="pt-8 pb-8 text-center">
           <MailCheck className="mx-auto mb-4 h-14 w-14 text-primary" />
-          <h2 className="font-display text-xl font-semibold">{t('magicLinkSent')}</h2>
+          <h2 className="font-display text-xl font-semibold">{devLink ? t('magicLinkReady') : t('magicLinkSent')}</h2>
           {devLink && (
             <div className="mt-6 rounded-lg border border-accent/50 bg-accent/10 p-4 text-left text-sm">
               <p className="mb-2 font-semibold">{t('devLink')}</p>
@@ -54,8 +54,8 @@ export function MagicLinkForm({ urlError }: { urlError?: string }) {
   return (
     <Card className="mx-auto max-w-md">
       <CardHeader>
-        <CardTitle>{t('loginTitle')}</CardTitle>
-        <CardDescription>{t('loginSubtitle')}</CardDescription>
+        <CardTitle>{t('loginCardTitle')}</CardTitle>
+        <CardDescription>{t('loginCardHint')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">

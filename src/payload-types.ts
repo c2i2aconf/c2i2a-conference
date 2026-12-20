@@ -530,6 +530,8 @@ export interface InvitationLetter {
   createdAt: string;
 }
 /**
+ * Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
  */
@@ -561,6 +563,19 @@ export interface Submission {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Empty means no author has a confirmed registration for this edition yet.
+   */
+  registeredAuthors?: string | null;
+  /**
+   * Made by the author at submission time. Read-only.
+   */
+  declarations?: {
+    originalWork?: boolean | null;
+    aiUse?: ('none' | 'language-editing' | 'substantive') | null;
+    aiUseDetails?: string | null;
+    declaredAt?: string | null;
+  };
   /**
    * The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.
    */
@@ -1156,6 +1171,15 @@ export interface SubmissionsSelect<T extends boolean = true> {
         corresponding?: T;
         presenter?: T;
         id?: T;
+      };
+  registeredAuthors?: T;
+  declarations?:
+    | T
+    | {
+        originalWork?: T;
+        aiUse?: T;
+        aiUseDetails?: T;
+        declaredAt?: T;
       };
   file?: T;
   stage?: T;

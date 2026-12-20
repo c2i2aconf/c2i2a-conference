@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "C2I2A — International Conference on Artificial Intelligence and its Applications",
-    "description": "C2I2A is an international conference on artificial intelligence and its applications."
+    "title": "ICAIA — International Conference on Artificial Intelligence and its Applications",
+    "description": "ICAIA is an international conference on artificial intelligence and its applications."
   },
   "nav": {
     "home": "Home",
@@ -145,6 +145,7 @@
     "feeCategory": "Fee category",
     "feeCurrency": "Currency offered for this category",
     "categoryCurrency": "Category's primary currency",
+    "registrationStates": {"pending": "Pending", "confirmed": "Confirmed", "cancelled": "Cancelled"},
     "accountRegistration": "Sign in to your account to register",
     "proofUpload": "Payment proof ({formats}; maximum 4 MB)",
     "submitProof": "Submit payment proof",
@@ -187,7 +188,9 @@
       "server_error": "An error occurred."
     },
     "externalTitle": "Register on the official conference platform",
-    "externalCta": "Go to registration"
+    "externalCta": "Go to registration",
+    "downloadInvitation": "Download the letter (PDF)",
+    "downloadCertificate": "Download the certificate of participation (PDF)"
   },
   "submission": {
     "title": "New submission",
@@ -217,7 +220,9 @@
       "submissions_closed": "Submissions are closed.",
       "server_error": "An error occurred. Please try again later.",
       "invalid_classification": "Choose one of this edition's tracks and contribution types.",
-      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone."
+      "invalid_authors": "Check the author list: one corresponding author with an email, at least one presenter with an email, and an affiliation for everyone.",
+      "invalid_declarations": "Confirm the work is original and state your use of generative AI (with a description if it went beyond language editing).",
+      "presenter_limit": "A presenter of this paper already presents two papers in this edition. Choose another presenter."
     },
     "status": {
       "pending": "Pending",
@@ -285,6 +290,17 @@
       "corresponding": "Corresponding author",
       "presenter": "Will present at the conference",
       "add": "Add a co-author"
+    },
+    "declarations": {
+      "legend": "Declarations",
+      "originalWork": "I confirm that this work is original, unpublished and not under review elsewhere.",
+      "aiUse": "Did you use generative AI to prepare this work?",
+      "aiUseOptions": {
+        "none": "No",
+        "language-editing": "Yes, for language editing only",
+        "substantive": "Yes, beyond language editing"
+      },
+      "aiUseDetails": "Name the tool and describe its use"
     }
   },
   "about": {
@@ -312,7 +328,7 @@
   },
   "archive": {
     "title": "Past editions",
-    "subtitle": "The history of the C2I2A conference, year after year",
+    "subtitle": "The history of the conference, from C2I2A to ICAIA, year after year",
     "viewEdition": "View edition",
     "importantDates": "Important dates",
     "empty": "No archive available.",
@@ -324,8 +340,11 @@
     "email": "Email",
     "loginTitle": "Author area",
     "loginSubtitle": "Enter your email and we'll send you a magic sign-in link. No password.",
+    "loginCardTitle": "Sign in or create an account",
+    "loginCardHint": "First time here? Your author account is created automatically. The emailed link is valid for 30 minutes.",
+    "magicLinkReady": "Your sign-in link is ready",
     "magicLinkSent": "Magic link sent! Check your inbox.",
-    "devLink": "Development mode — click this link:",
+    "devLink": "Test mode (preview) — emails are switched off. Click this link to sign in:",
     "emailPlaceholder": "you@email.com",
     "sendMagicLink": "Send me a magic link",
     "invalidLink": "This link is invalid or has expired. Please request a new one.",

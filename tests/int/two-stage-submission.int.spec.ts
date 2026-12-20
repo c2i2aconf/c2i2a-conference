@@ -32,6 +32,8 @@ async function createUser(role: User['role']) {
 
 function paperForm(label: string) {
   const data = new FormData()
+  data.set('originalWork', 'on')
+  data.set('aiUse', 'none')
   data.set('title', `Two-stage ${label} ${suffix}`)
   data.set('abstract', 'An integration-test extended abstract.')
   data.set('file', new File([createMinimalPDFBuffer()], `${label}.pdf`, { type: 'application/pdf' }))
@@ -45,8 +47,10 @@ function fullPaperForm(submission: number) {
   return data
 }
 
-async function submitAbstract(label: string): Promise<Submission> {
-  expect(await submitPaper(paperForm(label), 'en')).toEqual({ success: true })
+async function submitAbstract(label: string, authors?: unknown[]): Promise<Submission> {
+  const form = paperForm(label)
+  if (authors) form.set('authors', JSON.stringify(authors))
+  expect(await submitPaper(form, 'en')).toEqual({ success: true })
   const found = await payload.find({
     collection: 'submissions',
     depth: 0,
@@ -224,7 +228,10 @@ describe('two-stage submission: extended abstract, then full paper', () => {
       draft: false,
       overrideAccess: true,
     })
-    const submission = await submitAbstract('single')
+    // The account holder already presents two papers here, so another co-author presents this one.
+    const submission = await submitAbstract('single', [
+      { name: 'Other Presenter', email: `other-${suffix}@example.org`, affiliation: 'HEEC', corresponding: true, presenter: true },
+    ])
     expect(submission.stage).toBe('full-paper')
     expect(submission.abstractDecision ?? null).toBeNull()
     await expect(
