@@ -132,7 +132,9 @@ export default async function AccountPage({
           submission: true,
           submittedAt: true,
         },
-        sort: 'reviewerNumber',
+        // Authors may not read reviewerNumber (reviewer identity stays hidden), and
+        // Payload refuses to sort by a field the user cannot read.
+        sort: 'submittedAt',
         user,
         where: {
           and: [{ submission: { in: submissionIDs } }, { status: { equals: 'completed' } }],
@@ -181,9 +183,11 @@ export default async function AccountPage({
               <LogoutButton />
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">
-                {[user.firstName, user.lastName].filter(Boolean).join(' ') || user.email}
-              </p>
+              {[user.firstName, user.lastName].some(Boolean) && (
+                <p className="font-medium text-foreground">
+                  {[user.firstName, user.lastName].filter(Boolean).join(' ')}
+                </p>
+              )}
               <p>{user.email}</p>
               {user.affiliation && <p>{user.affiliation}</p>}
             </CardContent>
@@ -200,12 +204,14 @@ export default async function AccountPage({
                 <ul className="divide-y divide-border">
                   {registrations.docs.map((reg) => (
                     <li key={reg.id} className="space-y-3 py-3 text-sm">
-                      <span className="font-medium">
-                        {reg.firstName} {reg.lastName}
-                      </span>
-                      <Badge variant={reg.status === 'confirmed' ? 'default' : 'secondary'}>
-                        {reg.status}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">
+                          {reg.firstName} {reg.lastName}
+                        </span>
+                        <Badge variant={reg.status === 'confirmed' ? 'default' : 'secondary'}>
+                          {tReg(`registrationStates.${reg.status}`)}
+                        </Badge>
+                      </div>
                       <p>{typeof reg.edition === 'object' ? reg.edition.title : reg.edition}</p>
                       {reg.status === 'confirmed' && reg.checkedIn ? (
                         <a

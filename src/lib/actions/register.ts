@@ -67,7 +67,7 @@ export async function registerAction(formData: FormData, locale: 'fr' | 'en') {
         magicLink: signIn?.id, messageExpiresAt: signIn?.expiresAt,
         message: {
           to: email,
-          subject: locale === 'fr' ? "Confirmation d'inscription - C2I2A" : 'Registration Confirmation - C2I2A',
+          subject: locale === 'fr' ? "Confirmation d'inscription - ICAIA" : 'Registration Confirmation - ICAIA',
           html: await registrationEmail(locale, firstName, signIn?.url),
         },
       })

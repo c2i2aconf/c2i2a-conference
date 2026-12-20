@@ -530,6 +530,8 @@ export interface InvitationLetter {
   createdAt: string;
 }
 /**
+ * Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
  */

@@ -23,7 +23,7 @@ const IP_WINDOW_MS = 60 * 60_000
 export type MagicLinkResult = {
   success: boolean
   error?: 'invalid_email' | 'server_error'
-  /** Only returned outside production when email delivery is unavailable */
+  /** Returned in local dev without email, and on Vercel previews (which never send real email) */
   devLink?: string
 }
 
@@ -91,7 +91,7 @@ export async function requestMagicLink(
         magicLink: created.id, messageExpiresAt: created.expiresAt,
         message: {
           to: email,
-          subject: locale === 'fr' ? 'Votre lien de connexion — C2I2A' : 'Your sign-in link — C2I2A',
+          subject: locale === 'fr' ? 'Votre lien de connexion — ICAIA' : 'Your sign-in link — ICAIA',
           html: await magicLinkEmail(locale, created.url, LOGIN_LINK_TTL_MINUTES),
         },
       })
@@ -104,7 +104,7 @@ export async function requestMagicLink(
     // still surfaced in local dev
     const emailConfigured = Boolean(process.env.RESEND_API_KEY)
 
-    if (emailConfigured) {
+    if (emailConfigured && process.env.VERCEL_ENV !== 'preview') {
       try {
         await processEmailOutbox(payload, { eventKey: link.eventKey })
       } catch (error) {
@@ -113,6 +113,12 @@ export async function requestMagicLink(
     }
 
     if (!emailConfigured && process.env.NODE_ENV !== 'production') {
+      return { success: true, devLink: link.url }
+    }
+
+    // Previews run on a copy of the data with a dummy email key and sit behind
+    // Vercel Authentication, so the link is shown on screen instead of mailed.
+    if (process.env.VERCEL_ENV === 'preview') {
       return { success: true, devLink: link.url }
     }
 

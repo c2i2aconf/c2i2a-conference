@@ -170,7 +170,7 @@ export const RevisionRounds: CollectionConfig = {
             eventType: 'revision-request',
             message: {
               to: author.email,
-              subject: locale === 'en' ? 'Revision requested for your submission — C2I2A' : 'Révision demandée pour votre soumission — C2I2A',
+              subject: locale === 'en' ? 'Revision requested for your submission — ICAIA' : 'Révision demandée pour votre soumission — ICAIA',
               html: await revisionRequestEmail({
                 accountUrl: `${getServerURL()}/${locale}/account`,
                 deadline: doc.deadline,
