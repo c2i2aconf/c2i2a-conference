@@ -41,7 +41,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'metadata' })
   return {
     metadataBase: new URL(getServerURL()),
-    title: { default: t('title'), template: `%s | C2I2A` },
+    title: { default: t('title'), template: `%s | ICAIA` },
     description: t('description'),
     alternates: {
       languages: { fr: '/fr', en: '/en' },

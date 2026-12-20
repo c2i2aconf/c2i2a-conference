@@ -55,3 +55,4 @@ next-env.d.ts
 # local AI/session artifacts
 /.zcode/
 /.vscode/.vscode/
+/submission-files/

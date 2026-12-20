@@ -128,7 +128,7 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           req, eventKey: key, eventType: 'submission-receipt',
           message: {
             to: user.email,
-            subject: locale === 'fr' ? 'Soumission reçue — C2I2A' : 'Submission received — C2I2A',
+            subject: locale === 'fr' ? 'Soumission reçue — ICAIA' : 'Submission received — ICAIA',
             html: await submissionReceivedEmail(
               locale,
               title,

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { getEditionByYear, getSiteSettings } from '@/lib/queries'
 
-export const alt = 'C2I2A Archive'
+export const alt = 'ICAIA Archive'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

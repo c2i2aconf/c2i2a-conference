@@ -3,6 +3,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 import { canReadReviewerAssignments, canUpdateReviewerAssignments, isAdminOrEditor } from '@/access'
 import { recomputeSubmissionReviewState, validateReviewAssignment } from '@/lib/review-workflow'
 import { relationshipID } from '@/lib/workflow-boundary'
+import { SKIP_REVIEW_STATE_RECOMPUTE } from '@/lib/revision-workflow'
 
 const isEditorial: FieldAccess = ({ req: { user } }) =>
   user?.role === 'admin' || user?.role === 'editor'
@@ -165,7 +166,8 @@ export const ReviewerAssignments: CollectionConfig = {
         }),
     ],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ context, doc, req }) => {
+        if (context?.[SKIP_REVIEW_STATE_RECOMPUTE]) return doc
         const submissionID = relationshipID(doc.submission)
         if (submissionID !== null) await recomputeSubmissionReviewState(req, submissionID)
         return doc

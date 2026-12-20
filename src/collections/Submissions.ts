@@ -59,6 +59,8 @@ export const Submissions: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', 'status', 'createdAt'],
     group: 'Workflow',
+    description:
+      'Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.',
   },
   access: {
     create: isPortalUserOrAdmin,
@@ -569,7 +571,7 @@ export const Submissions: CollectionConfig = {
           eventType: 'submission-decision',
           message: {
             to: author.email,
-            subject: doc.locale === 'en' ? 'Decision on your submission — C2I2A' : 'Décision concernant votre soumission — C2I2A',
+            subject: doc.locale === 'en' ? 'Decision on your submission — ICAIA' : 'Décision concernant votre soumission — ICAIA',
             html: await submissionDecisionEmail({
               locale: doc.locale === 'en' ? 'en' : 'fr', title: doc.title, status: doc.status,
               decisionComments: doc.authorDecisionComments,

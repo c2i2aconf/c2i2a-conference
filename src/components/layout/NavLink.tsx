@@ -23,7 +23,7 @@ export function NavLink({ href, exact, className, children, ...props }: NavLinkP
     <Link
       href={href}
       className={cn(
-        'relative text-sm font-medium transition-colors hover:text-primary',
+        'relative whitespace-nowrap text-sm font-medium transition-colors hover:text-primary',
         'after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-accent after:transition-transform after:duration-300 hover:after:scale-x-100',
         isActive && 'text-primary after:scale-x-100',
         className,
