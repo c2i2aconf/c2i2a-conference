@@ -38,11 +38,11 @@ function EmailLayout({
             padding: '32px',
           }}
         >
-          <Text style={{ color: '#2455a4', fontWeight: 700, letterSpacing: '0.08em' }}>C2I2A</Text>
+          <Text style={{ color: '#2455a4', fontWeight: 700, letterSpacing: '0.08em' }}>ICAIA</Text>
           <Heading style={{ color: '#17213b', fontSize: '24px' }}>{title}</Heading>
           {children}
           <Hr style={{ borderColor: '#e5e7eb', margin: '28px 0 16px' }} />
-          <Text style={{ color: '#667085', fontSize: '12px' }}>C2I2A · HEEC Marrakech</Text>
+          <Text style={{ color: '#667085', fontSize: '12px' }}>ICAIA · HEEC Marrakech</Text>
         </Container>
       </Body>
     </Html>
@@ -53,7 +53,7 @@ export async function magicLinkEmail(locale: Locale, link: string, ttlMinutes: n
   const fr = locale === 'fr'
   return render(
     <EmailLayout
-      preview={fr ? 'Votre lien de connexion C2I2A' : 'Your C2I2A sign-in link'}
+      preview={fr ? 'Votre lien de connexion ICAIA' : 'Your ICAIA sign-in link'}
       title={fr ? 'Connexion à votre espace' : 'Sign in to your account'}
     >
       <Text>
@@ -87,14 +87,14 @@ export async function registrationEmail(locale: Locale, firstName: string, signI
   const fr = locale === 'fr'
   return render(
     <EmailLayout
-      preview={fr ? 'Inscription C2I2A confirmée' : 'C2I2A registration confirmed'}
+      preview={fr ? 'Inscription ICAIA confirmée' : 'ICAIA registration confirmed'}
       title={fr ? 'Inscription confirmée' : 'Registration confirmed'}
     >
       <Text>{fr ? `Bonjour ${firstName},` : `Hello ${firstName},`}</Text>
       <Text>
         {fr
-          ? 'Votre inscription au colloque C2I2A est confirmée. Au plaisir de vous accueillir.'
-          : 'Your registration for the C2I2A conference is confirmed. We look forward to welcoming you.'}
+          ? 'Votre inscription au colloque ICAIA est confirmée. Au plaisir de vous accueillir.'
+          : 'Your registration for the ICAIA conference is confirmed. We look forward to welcoming you.'}
       </Text>
       {signInUrl ? (
         <>
@@ -127,18 +127,32 @@ export async function registrationEmail(locale: Locale, firstName: string, signI
   )
 }
 
-export async function submissionReceivedEmail(locale: Locale, title: string) {
+export async function submissionReceivedEmail(
+  locale: Locale,
+  title: string,
+  submissionID?: number,
+  stage: 'abstract' | 'full-paper' = 'full-paper',
+) {
   const fr = locale === 'fr'
+  const what =
+    stage === 'abstract' ? (fr ? 'votre résumé étendu' : 'your extended abstract') : fr ? 'votre soumission' : 'your submission'
   return render(
     <EmailLayout
-      preview={fr ? 'Soumission C2I2A reçue' : 'C2I2A submission received'}
+      preview={fr ? 'Soumission ICAIA reçue' : 'ICAIA submission received'}
       title={fr ? 'Soumission reçue' : 'Submission received'}
     >
       <Text>
         {fr
-          ? `Nous avons bien reçu votre soumission « ${title} ». Le comité scientifique vous notifiera après relecture.`
-          : `We have received your submission “${title}”. The scientific committee will notify you after review.`}
+          ? `Nous avons bien reçu ${what} « ${title} ». Le comité scientifique vous notifiera après relecture.`
+          : `We have received ${what} “${title}”. The scientific committee will notify you after review.`}
       </Text>
+      {submissionID ? (
+        <Text style={{ fontWeight: 700 }}>
+          {fr
+            ? `Numéro de soumission : ${submissionID}. Rappelez-le dans vos échanges avec le comité.`
+            : `Submission number: ${submissionID}. Please quote it when you contact the committee.`}
+        </Text>
+      ) : null}
     </EmailLayout>,
   )
 }

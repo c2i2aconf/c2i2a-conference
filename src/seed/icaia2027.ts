@@ -6,7 +6,7 @@ import {
   centralQuestion,
   committees,
   objectives,
-  officialLinks,
+  onSiteIntake,
   partners,
   trackTopics,
 } from './icaia2027-content'
@@ -231,7 +231,7 @@ export async function seedICAIA2027(payload: Payload): Promise<ICAIA2027SeedResu
   return withPayloadTransaction(payload, {}, (req) => importICAIA2027(payload, req))
 }
 
-async function importICAIA2027(
+export async function importICAIA2027(
   payload: Payload,
   req: PayloadRequest,
 ): Promise<ICAIA2027SeedResult> {
@@ -270,17 +270,19 @@ async function importICAIA2027(
     description: richText(
       'La troisième édition d’ICAIA, organisée par HEEC Marrakech en collaboration avec l’Université Cadi Ayyad, l’ENSA Kénitra et l’EST Kénitra, est consacrée à la construction d’un écosystème numérique augmenté, innovant, sûr et durable. Son sous-thème porte sur l’harmonisation des technologies intelligentes dans un monde convergent.',
     ),
-    externalSubmissionUrl: officialLinks.externalSubmissionUrl.fr,
-    submissionInstructions: officialLinks.submissionInstructions.fr,
-    externalRegistrationUrl: officialLinks.externalRegistrationUrl.fr,
-    registrationInstructions: officialLinks.registrationInstructions.fr,
+    externalSubmissionUrl: null,
+    submissionInstructions: onSiteIntake.submissionInstructions.fr,
+    externalRegistrationUrl: null,
+    registrationInstructions: onSiteIntake.registrationInstructions.fr,
     // Sciencesconf publishes no fee grid; organizers chose to follow it.
     showRegistrationFees: false,
     centralQuestion: centralQuestion.fr,
     objectives: objectives.map(({ fr }) => ({ text: fr })),
-    submissionsEnabled: false,
-    submissionDeadline: null,
-    registrationEnabled: false,
+    submissionsEnabled: true,
+    submissionMode: 'two-stage' as const,
+    submissionDeadline: onSiteIntake.abstractDeadline,
+    fullPaperDeadline: onSiteIntake.fullPaperDeadline,
+    registrationEnabled: true,
     editionStatus: 'live' as const,
     _status: 'published' as const,
   }
@@ -316,10 +318,10 @@ async function importICAIA2027(
       conferenceDateNote: null,
       contactPhone: editionData.contactPhone,
       registrationContactEmail: editionData.registrationContactEmail,
-      externalSubmissionUrl: officialLinks.externalSubmissionUrl.en,
-      submissionInstructions: officialLinks.submissionInstructions.en,
-      externalRegistrationUrl: officialLinks.externalRegistrationUrl.en,
-      registrationInstructions: officialLinks.registrationInstructions.en,
+      externalSubmissionUrl: null,
+      submissionInstructions: onSiteIntake.submissionInstructions.en,
+      externalRegistrationUrl: null,
+      registrationInstructions: onSiteIntake.registrationInstructions.en,
       centralQuestion: centralQuestion.en,
       // Array rows are shared across locales; reuse the ids created by the French update.
       objectives: (edition.objectives ?? []).map((row, index) => ({
@@ -487,6 +489,9 @@ async function importICAIA2027(
     registrationRequired: true,
     paymentRequired: true,
     paymentProofRequired: true,
+    // Argumentaire §7: payment by bank transfer or on site, then the proof is sent to the
+    // organizing committee. It names no file format, so accept the usual receipt formats.
+    paymentProofFormats: ['pdf', 'jpeg', 'png'] as ('pdf' | 'jpeg' | 'png')[],
     invitationLettersAvailable: true,
     registrationFees: registrationFees.map(({ en: _en, ...item }) => ({ ...item })),
   }

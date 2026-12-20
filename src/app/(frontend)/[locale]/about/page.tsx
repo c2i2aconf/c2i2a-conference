@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { editionBrand } from '@/lib/brand'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import Image from 'next/image'
 import { MapPin } from 'lucide-react'
 import type { Metadata } from 'next'
 
-import { getLiveEdition } from '@/lib/queries'
+import { getLiveEdition, getSiteSettings } from '@/lib/queries'
 import { PageHero } from '@/components/sections/PageHero'
 import { Reveal } from '@/components/motion/Reveal'
 import { ConferenceDateDisplay } from '@/components/sections/ConferenceDateDisplay'
@@ -28,6 +29,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   const t = await getTranslations({ locale, namespace: 'about' })
   const edition = await getLiveEdition(locale)
+  const settings = await getSiteSettings(locale)
 
   const poster =
     edition?.posterImage && typeof edition.posterImage === 'object' && edition.posterImage.url
@@ -36,7 +38,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <PageHero eyebrow={edition ? `C2I2A ${edition.year}` : 'C2I2A'} title={t('title')} />
+      <PageHero eyebrow={editionBrand(settings?.siteName, edition?.year)} title={t('title')} />
 
       <section className="container section-pad">
         {!edition || !edition.description ? (

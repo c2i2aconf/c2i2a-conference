@@ -30,6 +30,7 @@ export type SubmitResult = {
     | 'invalid_classification'
     | 'invalid_authors'
     | 'invalid_declarations'
+    | 'presenter_limit'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -127,8 +128,13 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           req, eventKey: key, eventType: 'submission-receipt',
           message: {
             to: user.email,
-            subject: locale === 'fr' ? 'Soumission reçue — C2I2A' : 'Submission received — C2I2A',
-            html: await submissionReceivedEmail(locale, title),
+            subject: locale === 'fr' ? 'Soumission reçue — ICAIA' : 'Submission received — ICAIA',
+            html: await submissionReceivedEmail(
+              locale,
+              title,
+              submission.id,
+              submission.stage === 'abstract' ? 'abstract' : 'full-paper',
+            ),
           },
         })
         return key
@@ -149,6 +155,9 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
 
     return { success: true }
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Presenters:')) {
+      return { success: false, error: 'presenter_limit' }
+    }
     console.error('Submission error', error)
     return { success: false, error: 'server_error' }
   }
