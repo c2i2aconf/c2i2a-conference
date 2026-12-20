@@ -34,6 +34,8 @@ async function createUser(role: User['role'], extra: Partial<User> = {}) {
 
 function form(label: string, authors?: unknown) {
   const data = new FormData()
+  data.set('originalWork', 'on')
+  data.set('aiUse', 'none')
   data.set('title', `Authors ${label} ${suffix}`)
   data.set('abstract', 'An integration-test abstract with a cover sheet.')
   data.set('file', new File([createMinimalPDFBuffer()], `${label}.pdf`, { type: 'application/pdf' }))

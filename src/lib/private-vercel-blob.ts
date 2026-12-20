@@ -16,7 +16,7 @@ function createPrivateAdapter(token: string): Adapter {
       const prefixPart = docPrefix ? `${docPrefix}/` : ''
       return `/api/${collection.slug}/file/${prefixPart}${filename}`
     },
-    handleUpload: async ({ data, file }) => {
+    handleUpload: async ({ data, file }): Promise<void> => {
       const { fileKey } = getFileKey({
         collectionPrefix,
         docPrefix: data.prefix,
@@ -29,7 +29,9 @@ function createPrivateAdapter(token: string): Adapter {
         contentType: file.mimeType,
         token,
       })
-      return data
+      // Return nothing: returned metadata makes the cloud-storage plugin
+      // re-save the whole doc as an update, which workflow collections
+      // (payment proofs) correctly refuse from the uploading author
     },
     handleDelete: async ({ doc, filename }) => {
       const { fileKey } = getFileKey({

@@ -39,7 +39,8 @@ export async function uploadPaymentProof(form: FormData, locale: 'fr' | 'en') {
     })
     revalidatePath(`/${locale}/account`)
     return true
-  } catch {
+  } catch (error) {
+    console.error('Payment-proof upload failed', error instanceof Error ? error.message : error)
     return false
   }
 }

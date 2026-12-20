@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getPayload, jwtSign } from 'payload'
+import { addSessionToUser } from 'payload/shared'
 
 import configPromise from '@payload-config'
 import { getServerURL } from '@/lib/server-url'
@@ -57,10 +58,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ loca
         where: { and: [{ email: { equals: magicLink.email } }, { user: { exists: false } }] },
         data: { user: user.id }, overrideAccess: true, req: transactionReq,
       })
-      return { magicLink, user }
+      // Payload sessions are on by default: a JWT without a matching `sid` in
+      // the user's sessions is rejected, so register one as a password login does.
+      const userWithSessions = await payload.findByID({
+        collection: 'users', id: user.id, depth: 0,
+        overrideAccess: true, showHiddenFields: true, req: transactionReq,
+      })
+      const { sid } = await addSessionToUser({
+        collectionConfig: payload.collections.users.config,
+        payload, req: transactionReq, user: userWithSessions,
+      })
+      return { magicLink, user, sid }
     })
     if (!claimed) return fail()
-    const { user } = claimed
+    const { user, sid } = claimed
 
     const usersConfig = payload.config.collections.find(({ slug }) => slug === 'users')
     if (!usersConfig || !usersConfig.auth) return fail()
@@ -70,8 +81,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ loca
         collection: 'users',
         email: user.email,
         role: user.role,
+        ...(sid ? { sid } : {}),
       },
-      secret: payload.config.secret,
+      // Payload verifies with its derived key (payload.secret), not the raw config secret.
+      secret: payload.secret,
       tokenExpiration: usersConfig.auth.tokenExpiration,
     })
 

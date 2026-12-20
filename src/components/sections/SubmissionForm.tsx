@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+
+import { MANUSCRIPT_ACCEPT } from '@/lib/workflow-policy'
 import { useTranslations, useLocale } from 'next-intl'
 import { CircleCheck, FileUp } from 'lucide-react'
 
@@ -9,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { SubmissionDeclarationsFieldset } from '@/components/sections/SubmissionDeclarationsFieldset'
 import { SubmissionAuthorsFieldset, type AuthorRow } from '@/components/sections/SubmissionAuthorsFieldset'
 
 export type SubmissionChoice = { value: string; label: string }
@@ -146,7 +149,7 @@ export function SubmissionForm({
               id="file"
               name="file"
               type="file"
-              accept="application/pdf"
+              accept={MANUSCRIPT_ACCEPT}
               required
               disabled={status === 'loading'}
               className="sr-only"
@@ -159,6 +162,8 @@ export function SubmissionForm({
               {t(`errors.${error || 'server_error'}`)}
             </p>
           )}
+
+          <SubmissionDeclarationsFieldset disabled={status === 'loading'} />
 
           <Button type="submit" className="w-full" disabled={status === 'loading'}>
             {status === 'loading' ? '…' : t('submit')}

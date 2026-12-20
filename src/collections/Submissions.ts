@@ -3,6 +3,8 @@ import { abstractAcceptedEmail, submissionDecisionEmail } from '@/emails/templat
 import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
 import { MAX_SUBMISSION_AUTHORS, normalizeSubmissionAuthors } from '@/lib/submission-authors'
+import { normalizeSubmissionDeclarations } from '@/lib/submission-declarations'
+import { registeredAuthorEmails, requirePresenterCapacity } from '@/lib/author-rules'
 import { shouldSendDecisionEmail } from '@/lib/workflow-policy'
 import {
   relationshipID,
@@ -26,6 +28,16 @@ import {
   releaseCompletedReviews,
 } from '@/lib/revision-workflow'
 
+/** Compares author lists by content, ignoring row IDs, so an unchanged admin save is not re-validated. */
+function authorListKey(value: unknown) {
+  if (!Array.isArray(value)) return '[]'
+  return JSON.stringify(
+    value.map((row: Record<string, unknown>) =>
+      ['name', 'email', 'affiliation', 'country', 'corresponding', 'presenter'].map((key) => row?.[key] ?? null),
+    ),
+  )
+}
+
 const canReadAuthorDecisionComments: FieldAccess = ({ doc, req: { user } }) => {
   if (user?.role === 'admin' || user?.role === 'editor') return true
   return (
@@ -47,6 +59,8 @@ export const Submissions: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', 'status', 'createdAt'],
     group: 'Workflow',
+    description:
+      'Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.',
   },
   access: {
     create: isPortalUserOrAdmin,
@@ -123,6 +137,64 @@ export const Submissions: CollectionConfig = {
         { name: 'country', type: 'text' },
         { name: 'corresponding', type: 'checkbox', defaultValue: false },
         { name: 'presenter', type: 'checkbox', defaultValue: false },
+      ],
+    },
+    {
+      // Argumentaire rule: an accepted paper needs at least one author with a confirmed registration.
+      name: 'registeredAuthors',
+      label: 'Authors with a confirmed registration',
+      type: 'text',
+      virtual: true,
+      access: { read: isAdminOrEditorField, create: () => false, update: () => false },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Empty means no author has a confirmed registration for this edition yet.',
+      },
+      hooks: {
+        afterRead: [
+          async ({ data, req }) => {
+            if (req.user?.role !== 'admin' && req.user?.role !== 'editor') return undefined
+            const editionID = relationshipID(data?.edition)
+            if (editionID === null) return ''
+            return (await registeredAuthorEmails(req, editionID, data?.authors)).join(', ')
+          },
+        ],
+      },
+    },
+    {
+      name: 'declarations',
+      type: 'group',
+      admin: {
+        description: 'Made by the author at submission time. Read-only.',
+      },
+      access: { update: isAdminField },
+      fields: [
+        {
+          name: 'originalWork',
+          label: 'Original, unpublished work not under review elsewhere',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'aiUse',
+          label: 'Use of generative AI',
+          type: 'select',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Language editing only', value: 'language-editing' },
+            { label: 'Beyond language editing (described below)', value: 'substantive' },
+          ],
+          admin: { readOnly: true },
+        },
+        {
+          name: 'aiUseDetails',
+          label: 'How generative AI was used',
+          type: 'textarea',
+          admin: { readOnly: true, condition: (_, siblingData) => siblingData?.aiUse === 'substantive' },
+        },
+        { name: 'declaredAt', type: 'date', admin: { readOnly: true } },
       ],
     },
     {
@@ -288,6 +360,17 @@ export const Submissions: CollectionConfig = {
             }
             if (nextDecision === 'rejected') data.status = 'rejected'
           }
+          if (
+            Array.isArray(data.authors) &&
+            !isInternalRevisionTransition(req) &&
+            authorListKey(data.authors) !== authorListKey(originalDoc?.authors)
+          ) {
+            data.authors = normalizeSubmissionAuthors(data.authors, null)
+            const editionID = relationshipID(originalDoc?.edition)
+            if (editionID !== null && (data.status ?? originalDoc?.status) !== 'rejected') {
+              await requirePresenterCapacity(req, editionID, data.authors, originalDoc.id)
+            }
+          }
           const previousStatus = originalDoc?.status
           const nextStatus = data.status ?? previousStatus
           if (abstractStage && nextStatus !== previousStatus && nextDecision !== 'rejected') {
@@ -331,6 +414,7 @@ export const Submissions: CollectionConfig = {
               cameraReadySubmittedAt: originalDoc?.cameraReadySubmittedAt,
               reviewState: originalDoc?.reviewState,
               stage: originalDoc?.stage,
+              ...(req.user?.role === 'admin' ? {} : { declarations: originalDoc?.declarations }),
               abstractFile: originalDoc?.abstractFile,
               fullPaperSubmittedAt: originalDoc?.fullPaperSubmittedAt,
             }
@@ -364,10 +448,15 @@ export const Submissions: CollectionConfig = {
           accountHolder || data.authors?.length
             ? normalizeSubmissionAuthors(data.authors, accountHolder)
             : data.authors
+        if (authors?.length) await requirePresenterCapacity(req, edition.id, authors)
+        const declarations = accountHolder
+          ? normalizeSubmissionDeclarations(data.declarations)
+          : data.declarations
         const twoStage = edition.submissionMode === 'two-stage'
         const intake = {
           ...classification,
           authors,
+          declarations,
           abstractDecision: twoStage ? ('pending' as const) : null,
           abstractFile: null,
           fullPaperSubmittedAt: null,
@@ -482,7 +571,7 @@ export const Submissions: CollectionConfig = {
           eventType: 'submission-decision',
           message: {
             to: author.email,
-            subject: doc.locale === 'en' ? 'Decision on your submission — C2I2A' : 'Décision concernant votre soumission — C2I2A',
+            subject: doc.locale === 'en' ? 'Decision on your submission — ICAIA' : 'Décision concernant votre soumission — ICAIA',
             html: await submissionDecisionEmail({
               locale: doc.locale === 'en' ? 'en' : 'fr', title: doc.title, status: doc.status,
               decisionComments: doc.authorDecisionComments,

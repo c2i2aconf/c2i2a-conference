@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { getLiveEdition, getSiteSettings } from '@/lib/queries'
 
-export const alt = 'C2I2A Conference'
+export const alt = 'ICAIA Conference'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

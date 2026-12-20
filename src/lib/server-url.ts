@@ -1,5 +1,12 @@
 /** Returns the canonical public origin without trusting request headers. */
 export function getServerURL(): string {
+  // A Vercel preview serves its own copy of the data, so its links must stay on it.
+  // These values come from Vercel's build environment, never from the request.
+  if (process.env.VERCEL_ENV === 'preview') {
+    const previewHost = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL
+    if (previewHost) return `https://${previewHost}`
+  }
+
   const configured = process.env.NEXT_PUBLIC_SERVER_URL?.trim().replace(/\/$/, '')
   if (configured && !configured.includes('localhost')) return configured
 
