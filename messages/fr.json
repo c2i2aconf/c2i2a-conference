@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "C2I2A — Colloque International sur l'Intelligence Artificielle et ses Applications",
-    "description": "C2I2A est un colloque international sur l'intelligence artificielle et ses applications."
+    "title": "ICAIA — Colloque International sur l'Intelligence Artificielle et ses Applications",
+    "description": "ICAIA est un colloque international sur l'intelligence artificielle et ses applications."
   },
   "nav": {
     "home": "Accueil",
@@ -145,6 +145,7 @@
     "feeCategory": "Catégorie tarifaire",
     "feeCurrency": "Devise proposée pour cette catégorie",
     "categoryCurrency": "Devise principale de la catégorie",
+    "registrationStates": {"pending": "En attente", "confirmed": "Confirmée", "cancelled": "Annulée"},
     "accountRegistration": "Connectez-vous à votre compte pour vous inscrire",
     "proofUpload": "Justificatif de paiement ({formats} ; maximum 4 Mo)",
     "submitProof": "Envoyer le justificatif",
@@ -187,16 +188,22 @@
       "server_error": "Une erreur est survenue."
     },
     "externalTitle": "Inscription sur la plateforme officielle du colloque",
-    "externalCta": "Accéder à l'inscription"
+    "externalCta": "Accéder à l'inscription",
+    "downloadInvitation": "Télécharger la lettre (PDF)",
+    "downloadCertificate": "Télécharger l’attestation de participation (PDF)"
   },
   "submission": {
     "title": "Nouvelle soumission",
     "subtitle": "Déposez votre résumé ou article",
-    "cfp": "L'appel à communications est ouvert. Déposez votre résumé au format PDF ; le comité scientifique vous notifiera après relecture.",
+    "cfp": "L'appel à communications est ouvert. Déposez votre résumé au format PDF ou DOCX ; le comité scientifique vous notifiera après relecture.",
     "paperTitle": "Titre de la communication",
     "abstract": "Résumé",
-    "file": "Fichier (PDF)",
-    "fileHint": "PDF — 4 Mo maximum",
+    "track": "Axe thématique",
+    "trackPlaceholder": "Choisissez un axe",
+    "contributionType": "Type de contribution",
+    "contributionTypePlaceholder": "Choisissez un type de contribution",
+    "file": "Fichier (PDF ou DOCX)",
+    "fileHint": "PDF ou DOCX — 4 Mo maximum. Les noms d’auteur sont retirés des propriétés du DOCX.",
     "submit": "Déposer",
     "success": "Soumission reçue ! Vous serez notifié après relecture.",
     "signInTitle": "Connexion requise",
@@ -208,10 +215,14 @@
     "errors": {
       "unauthorized": "Connectez-vous pour soumettre une communication.",
       "missing_fields": "Complétez tous les champs obligatoires.",
-      "invalid_file": "Sélectionnez un fichier PDF valide de 4 Mo maximum.",
+      "invalid_file": "Sélectionnez un fichier PDF ou DOCX valide de 4 Mo maximum.",
       "no_live_edition": "Aucune édition active n’est disponible.",
       "submissions_closed": "Les soumissions sont fermées.",
-      "server_error": "Une erreur est survenue. Réessayez plus tard."
+      "server_error": "Une erreur est survenue. Réessayez plus tard.",
+      "invalid_classification": "Choisissez un axe et un type de contribution proposés pour cette édition.",
+      "invalid_authors": "Vérifiez la liste des auteurs : un seul auteur correspondant avec e-mail, au moins un présentateur avec e-mail, et une affiliation pour chacun.",
+      "invalid_declarations": "Confirmez l’originalité du travail et indiquez l’usage de l’IA générative (avec une description si elle a servi au-delà de la langue).",
+      "presenter_limit": "Un présentateur de cet article présente déjà deux articles à cette édition. Choisissez un autre présentateur."
     },
     "status": {
       "pending": "En attente",
@@ -240,24 +251,57 @@
     "cameraReadyRequired": "Déposez maintenant le manuscrit final prêt à publier.",
     "cameraReadySubmitted": "Votre manuscrit final prêt à publier a été déposé.",
     "workflowUpload": {
-      "revisionFile": "Manuscrit révisé anonymisé (PDF)",
-      "cameraReadyFile": "Manuscrit final prêt à publier (PDF)",
-      "fileHint": "PDF valide — 4 Mo maximum. Le dépôt est définitif pour cette étape.",
+      "revisionFile": "Manuscrit révisé anonymisé (PDF ou DOCX)",
+      "cameraReadyFile": "Manuscrit final prêt à publier (PDF ou DOCX)",
+      "fileHint": "PDF ou DOCX valide — 4 Mo maximum. Le dépôt est définitif pour cette étape.",
       "submit": "Déposer",
       "revisionSuccess": "Révision déposée.",
       "cameraReadySuccess": "Manuscrit final déposé.",
       "errors": {
         "unauthorized": "Connectez-vous avec le compte auteur propriétaire de la soumission.",
         "missing_fields": "Sélectionnez un fichier.",
-        "invalid_file": "Sélectionnez un fichier PDF valide de 4 Mo maximum.",
-        "not_open": "Ce tour de révision n’est plus ouvert.",
-        "not_accepted": "L’acceptation éditoriale définitive est requise.",
+        "invalid_file": "Sélectionnez un fichier PDF ou DOCX valide de 4 Mo maximum.",
+        "not_open": "Cette étape de dépôt n’est plus ouverte.",
+        "not_accepted": "Cette étape demande d’abord une acceptation du comité.",
         "already_submitted": "Un fichier a déjà été déposé pour cette étape.",
         "server_error": "Le dépôt n’a pas pu être enregistré. Réessayez plus tard."
-      }
+      },
+      "fullPaperFile": "Article complet anonymisé (PDF ou DOCX)",
+      "fullPaperSuccess": "Article complet déposé."
     },
     "externalTitle": "Dépôt sur la plateforme officielle du colloque",
-    "externalCta": "Déposer ma contribution"
+    "externalCta": "Déposer ma contribution",
+    "fileAbstract": "Résumé étendu (PDF ou DOCX)",
+    "twoStageNotice": "Pour cette édition, le dépôt se fait en deux temps : envoyez d’abord un résumé étendu. S’il est accepté, vous déposerez l’article complet depuis votre espace, sous la même soumission.",
+    "abstractStage": "Étape : résumé étendu",
+    "abstractPending": "Votre résumé étendu est en cours d’évaluation.",
+    "abstractAccepted": "Résumé étendu accepté. Déposez maintenant l’article complet.",
+    "fullPaperDeadline": "Date limite pour l’article complet : {deadline}",
+    "fullPaperSubmitted": "Article complet déposé.",
+    "authors": {
+      "legend": "Auteurs (fiche de présentation)",
+      "hint": "Dans l’ordre de l’article. Ces informations ne sont pas transmises aux relecteurs.",
+      "author": "Auteur {number}",
+      "remove": "Retirer l’auteur {number}",
+      "name": "Nom complet",
+      "email": "E-mail",
+      "affiliation": "Affiliation",
+      "country": "Pays",
+      "corresponding": "Auteur correspondant",
+      "presenter": "Présentera au colloque",
+      "add": "Ajouter un co-auteur"
+    },
+    "declarations": {
+      "legend": "Déclarations",
+      "originalWork": "Je certifie que ce travail est original, qu’il n’a pas été publié et qu’il n’est pas en cours d’évaluation ailleurs.",
+      "aiUse": "Avez-vous utilisé une IA générative pour préparer ce travail ?",
+      "aiUseOptions": {
+        "none": "Non",
+        "language-editing": "Oui, uniquement pour la correction de la langue",
+        "substantive": "Oui, au-delà de la correction de la langue"
+      },
+      "aiUseDetails": "Précisez l’outil et l’usage"
+    }
   },
   "about": {
     "title": "Descriptif du colloque",
@@ -284,7 +328,7 @@
   },
   "archive": {
     "title": "Éditions précédentes",
-    "subtitle": "L'historique du colloque C2I2A, année après année",
+    "subtitle": "L'historique du colloque, de C2I2A à ICAIA, année après année",
     "viewEdition": "Voir l'édition",
     "importantDates": "Dates importantes",
     "empty": "Aucune archive disponible.",
@@ -296,8 +340,11 @@
     "email": "E-mail",
     "loginTitle": "Espace auteur",
     "loginSubtitle": "Saisissez votre e-mail : nous vous envoyons un lien magique de connexion. Aucun mot de passe.",
+    "loginCardTitle": "Connexion ou création de compte",
+    "loginCardHint": "Première visite ? Votre compte auteur est créé automatiquement. Le lien reçu par e-mail est valable 30 minutes.",
+    "magicLinkReady": "Votre lien de connexion est prêt",
     "magicLinkSent": "Lien magique envoyé ! Vérifiez votre boîte mail.",
-    "devLink": "Mode développement — cliquez sur ce lien :",
+    "devLink": "Mode test (preview) — les e-mails sont désactivés. Cliquez sur ce lien pour vous connecter :",
     "emailPlaceholder": "votre@email.com",
     "sendMagicLink": "Recevoir un lien magique",
     "invalidLink": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",

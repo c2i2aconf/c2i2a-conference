@@ -7,15 +7,15 @@ test.describe('Frontend', () => {
     await expect(page).toHaveURL(/\/(fr|en)$/)
   })
 
-  test('homepage shows C2I2A branding in French', async ({ page }) => {
+  test('homepage shows ICAIA branding in French', async ({ page }) => {
     await page.goto('http://localhost:3000/fr')
-    await expect(page.locator('h1').first()).toContainText('C2I2A')
+    await expect(page.locator('h1').first()).toContainText('ICAIA')
     await expect(page.locator('main')).toBeVisible()
   })
 
   test('homepage shows English translations', async ({ page }) => {
     await page.goto('http://localhost:3000/en')
-    await expect(page.locator('h1').first()).toContainText('C2I2A')
+    await expect(page.locator('h1').first()).toContainText('ICAIA')
     await expect(page.getByText(/Register/i).first()).toBeVisible()
   })
 
@@ -24,7 +24,7 @@ test.describe('Frontend', () => {
       const response = await page.goto(`http://localhost:3000/en${route}`)
       expect(response?.status()).toBeLessThan(500)
       await expect(page.locator('h1').first()).toBeVisible()
-      await expect(page).toHaveTitle(/C2I2A/)
+      await expect(page).toHaveTitle(/ICAIA/)
     }
   })
 

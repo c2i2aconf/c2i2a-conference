@@ -1,15 +1,22 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
+import { createLocalReq, getPayload } from 'payload'
 
 import configPromise from '@payload-config'
 import { submissionReceivedEmail } from '@/emails/templates'
 import { enqueueEmail, processEmailOutbox } from '@/lib/email-outbox'
 import { withPayloadTransaction } from '@/lib/payload-transaction'
+import { prepareManuscript, safeManuscriptName } from '@/lib/manuscript-file'
+import { normalizeSubmissionAuthors, type SubmissionAuthor } from '@/lib/submission-authors'
+import {
+  declarationsFromForm,
+  normalizeSubmissionDeclarations,
+  type SubmissionDeclarations,
+} from '@/lib/submission-declarations'
+import { requireSubmissionClassification } from '@/lib/workflow-boundary'
 import { getLiveEdition } from '../queries'
 import {
-  hasPdfSignature,
   isPortalRole,
   isSubmissionWindowOpen,
   SUBMISSION_FILE_LIMIT,
@@ -20,6 +27,10 @@ export type SubmitResult = {
   error?:
     | 'unauthorized'
     | 'missing_fields'
+    | 'invalid_classification'
+    | 'invalid_authors'
+    | 'invalid_declarations'
+    | 'presenter_limit'
     | 'invalid_file'
     | 'no_live_edition'
     | 'submissions_closed'
@@ -38,11 +49,31 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
     const title = (formData.get('title') as string)?.trim()
     const abstract = (formData.get('abstract') as string)?.trim()
     const file = formData.get('file') as File | null
+    const trackValue = Number(formData.get('track'))
+    const track = Number.isInteger(trackValue) && trackValue > 0 ? trackValue : undefined
+    const contributionType = (formData.get('contributionType') as string | null)?.trim() || undefined
+
+    let authors: SubmissionAuthor[] | undefined
+    const authorsValue = formData.get('authors')
+    if (typeof authorsValue === 'string' && authorsValue.trim()) {
+      try {
+        authors = normalizeSubmissionAuthors(JSON.parse(authorsValue), null)
+      } catch {
+        return { success: false, error: 'invalid_authors' }
+      }
+    }
+
+    let declarations: SubmissionDeclarations
+    try {
+      declarations = normalizeSubmissionDeclarations(declarationsFromForm(formData))
+    } catch {
+      return { success: false, error: 'invalid_declarations' }
+    }
 
     if (!title || !abstract || !file || file.size === 0) {
       return { success: false, error: 'missing_fields' }
     }
-    if (file.type !== 'application/pdf' || file.size > SUBMISSION_FILE_LIMIT) {
+    if (file.size > SUBMISSION_FILE_LIMIT) {
       return { success: false, error: 'invalid_file' }
     }
 
@@ -55,25 +86,27 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
       return { success: false, error: 'submissions_closed' }
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer())
-    if (!hasPdfSignature(buffer)) {
+    try {
+      const checkReq = await createLocalReq({ user }, payload)
+      await requireSubmissionClassification(checkReq, edition.id, track, contributionType)
+    } catch {
+      return { success: false, error: 'invalid_classification' }
+    }
+
+    const manuscript = prepareManuscript(Buffer.from(await file.arrayBuffer()))
+    if (!manuscript) {
       return { success: false, error: 'invalid_file' }
     }
-    const safeBaseName = file.name
-      .replace(/\.pdf$/i, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '-')
-      .slice(0, 80)
-    const safeName = `${safeBaseName || 'submission'}.pdf`
 
     // Private upload; its collection hook forces ownership to this user.
     const uploaded = await payload.create({
       collection: 'submission-files',
       data: { author: user.id, kind: 'original-review' },
       file: {
-        data: buffer,
-        mimetype: 'application/pdf',
-        name: safeName,
-        size: file.size,
+        data: manuscript.data,
+        mimetype: manuscript.mimetype,
+        name: safeManuscriptName(file.name, 'submission', manuscript.extension),
+        size: manuscript.data.length,
       },
       user,
       overrideAccess: false,
@@ -85,6 +118,7 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           collection: 'submissions',
           data: {
             edition: edition.id, author: user.id, title, abstract, file: uploaded.id,
+            track, contributionType, authors, declarations,
             locale, reviewState: 'unassigned', status: 'pending',
           },
           user, overrideAccess: false, req,
@@ -94,8 +128,13 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
           req, eventKey: key, eventType: 'submission-receipt',
           message: {
             to: user.email,
-            subject: locale === 'fr' ? 'Soumission reçue — C2I2A' : 'Submission received — C2I2A',
-            html: await submissionReceivedEmail(locale, title),
+            subject: locale === 'fr' ? 'Soumission reçue — ICAIA' : 'Submission received — ICAIA',
+            html: await submissionReceivedEmail(
+              locale,
+              title,
+              submission.id,
+              submission.stage === 'abstract' ? 'abstract' : 'full-paper',
+            ),
           },
         })
         return key
@@ -116,6 +155,9 @@ export async function submitPaper(formData: FormData, locale: 'fr' | 'en'): Prom
 
     return { success: true }
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Presenters:')) {
+      return { success: false, error: 'presenter_limit' }
+    }
     console.error('Submission error', error)
     return { success: false, error: 'server_error' }
   }

@@ -132,7 +132,9 @@ export default async function AccountPage({
           submission: true,
           submittedAt: true,
         },
-        sort: 'reviewerNumber',
+        // Authors may not read reviewerNumber (reviewer identity stays hidden), and
+        // Payload refuses to sort by a field the user cannot read.
+        sort: 'submittedAt',
         user,
         where: {
           and: [{ submission: { in: submissionIDs } }, { status: { equals: 'completed' } }],
@@ -181,9 +183,11 @@ export default async function AccountPage({
               <LogoutButton />
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">
-                {[user.firstName, user.lastName].filter(Boolean).join(' ') || user.email}
-              </p>
+              {[user.firstName, user.lastName].some(Boolean) && (
+                <p className="font-medium text-foreground">
+                  {[user.firstName, user.lastName].filter(Boolean).join(' ')}
+                </p>
+              )}
               <p>{user.email}</p>
               {user.affiliation && <p>{user.affiliation}</p>}
             </CardContent>
@@ -200,13 +204,24 @@ export default async function AccountPage({
                 <ul className="divide-y divide-border">
                   {registrations.docs.map((reg) => (
                     <li key={reg.id} className="space-y-3 py-3 text-sm">
-                      <span className="font-medium">
-                        {reg.firstName} {reg.lastName}
-                      </span>
-                      <Badge variant={reg.status === 'confirmed' ? 'default' : 'secondary'}>
-                        {reg.status}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">
+                          {reg.firstName} {reg.lastName}
+                        </span>
+                        <Badge variant={reg.status === 'confirmed' ? 'default' : 'secondary'}>
+                          {tReg(`registrationStates.${reg.status}`)}
+                        </Badge>
+                      </div>
                       <p>{typeof reg.edition === 'object' ? reg.edition.title : reg.edition}</p>
+                      {reg.status === 'confirmed' && reg.checkedIn ? (
+                        <a
+                          href={`/${locale}/account/documents/certificate/${reg.id}`}
+                          download
+                          className="block font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          {tReg('downloadCertificate')}
+                        </a>
+                      ) : null}
                       {reg.feeCategory && (
                         <>
                           <p>
@@ -263,6 +278,13 @@ export default async function AccountPage({
                                   {letter.recipientName} · {letter.recipientEmail}
                                 </p>
                                 <p className="whitespace-pre-wrap">{letter.body}</p>
+                                <a
+                                  href={`/${locale}/account/documents/invitation/${letter.id}`}
+                                  download
+                                  className="font-medium text-primary underline-offset-4 hover:underline"
+                                >
+                                  {tReg('downloadInvitation')}
+                                </a>
                                 <time dateTime={letter.issuedAt ?? undefined}>
                                   {letter.issuedAt
                                     ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
@@ -322,6 +344,44 @@ export default async function AccountPage({
                             <p className="mb-1 font-medium">{tSub('decisionComments')}</p>
                             <p className="text-muted-foreground">{sub.authorDecisionComments}</p>
                           </div>
+                        ) : null}
+                        {sub.authors?.length ? (
+                          <p className="text-xs text-muted-foreground">
+                            {sub.authors.map((coauthor) => coauthor.name).join(', ')}
+                          </p>
+                        ) : null}
+                        {sub.stage === 'abstract' && sub.status === 'pending' ? (
+                          <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+                            <p className="font-medium">{tSub('abstractStage')}</p>
+                            {sub.abstractDecision === 'accepted' ? (
+                              <div className="mt-3">
+                                <p className="mb-2 text-muted-foreground">
+                                  {tSub('abstractAccepted')}
+                                </p>
+                                {typeof sub.edition === 'object' && sub.edition?.fullPaperDeadline ? (
+                                  <p className="mb-3 font-medium">
+                                    {tSub('fullPaperDeadline', {
+                                      deadline: new Intl.DateTimeFormat(
+                                        locale === 'fr' ? 'fr-FR' : 'en-GB',
+                                        {
+                                          dateStyle: 'long',
+                                          timeStyle: 'short',
+                                          timeZone: 'Europe/Paris',
+                                        },
+                                      ).format(new Date(sub.edition.fullPaperDeadline)),
+                                    })}
+                                  </p>
+                                ) : null}
+                                <WorkflowUploadForm kind="full-paper" submission={sub.id} />
+                              </div>
+                            ) : (
+                              <p className="mt-2 text-muted-foreground">{tSub('abstractPending')}</p>
+                            )}
+                          </div>
+                        ) : sub.fullPaperSubmittedAt ? (
+                          <p className="text-green-700 dark:text-green-400">
+                            {tSub('fullPaperSubmitted')}
+                          </p>
                         ) : null}
                         {(safeReviewsBySubmission.get(sub.id) ?? []).map((review, index) => (
                           <div key={index} className="rounded-lg border border-border p-4">

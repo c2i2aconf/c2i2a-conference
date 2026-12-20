@@ -351,6 +351,14 @@ export interface Edition {
    */
   submissionsEnabled?: boolean | null;
   /**
+   * Two stages: authors first send an extended abstract. Once it is accepted, they upload the full paper under the same submission.
+   */
+  submissionMode?: ('single' | 'two-stage') | null;
+  /**
+   * Optional. Full papers for accepted abstracts close at this exact time.
+   */
+  fullPaperDeadline?: string | null;
+  /**
    * Enables the public registration workflow for this edition.
    */
   registrationEnabled?: boolean | null;
@@ -522,6 +530,8 @@ export interface InvitationLetter {
   createdAt: string;
 }
 /**
+ * Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
  */
@@ -531,7 +541,52 @@ export interface Submission {
   author: number | User;
   title: string;
   abstract: string;
+  /**
+   * Thematic axis chosen by the author. Required when the edition defines tracks.
+   */
+  track?: (number | null) | ThematicAx;
+  /**
+   * Code of a contribution type from the edition’s conference details. Required when the edition defines types.
+   */
+  contributionType?: string | null;
+  /**
+   * In paper order. Exactly one corresponding author; presenting authors are the ones who will present at the conference.
+   */
+  authors?:
+    | {
+        name: string;
+        email?: string | null;
+        affiliation?: string | null;
+        country?: string | null;
+        corresponding?: boolean | null;
+        presenter?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty means no author has a confirmed registration for this edition yet.
+   */
+  registeredAuthors?: string | null;
+  /**
+   * Made by the author at submission time. Read-only.
+   */
+  declarations?: {
+    originalWork?: boolean | null;
+    aiUse?: ('none' | 'language-editing' | 'substantive') | null;
+    aiUseDetails?: string | null;
+    declaredAt?: string | null;
+  };
+  /**
+   * The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.
+   */
   file: number | SubmissionFile;
+  stage?: ('abstract' | 'full-paper') | null;
+  /**
+   * Two-stage editions only. Accepting invites the author to upload the full paper; rejecting closes the submission.
+   */
+  abstractDecision?: ('pending' | 'accepted' | 'rejected') | null;
+  abstractFile?: (number | null) | SubmissionFile;
+  fullPaperSubmittedAt?: string | null;
   locale: 'fr' | 'en';
   status: 'pending' | 'revision-required' | 'accepted' | 'rejected';
   reviewNotes?: string | null;
@@ -545,12 +600,38 @@ export interface Submission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "thematic-axes".
+ */
+export interface ThematicAx {
+  id: number;
+  edition: number | Edition;
+  /**
+   * Stable edition-scoped import key, e.g. AXE-01.
+   */
+  code: string;
+  title: string;
+  description?: string | null;
+  /**
+   * Detailed topics covered by this track, in display order.
+   */
+  topics?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  order: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submission-files".
  */
 export interface SubmissionFile {
   id: number;
   author: number | User;
-  kind: 'original-review' | 'revision' | 'camera-ready';
+  kind: 'original-review' | 'full-paper' | 'revision' | 'camera-ready';
   submission?: (number | null) | Submission;
   revisionRound?: (number | null) | RevisionRound;
   stageKey?: string | null;
@@ -649,7 +730,12 @@ export interface EmailOutbox {
   id: number;
   eventKey: string;
   eventType:
-    'registration-confirmation' | 'submission-receipt' | 'magic-link' | 'submission-decision' | 'revision-request';
+    | 'registration-confirmation'
+    | 'submission-receipt'
+    | 'magic-link'
+    | 'submission-decision'
+    | 'revision-request'
+    | 'abstract-accepted';
   status: 'pending' | 'processing' | 'retrying' | 'sent' | 'failed' | 'cancelled' | 'ambiguous';
   attempts: number;
   nextAttemptAt: string;
@@ -726,32 +812,6 @@ export interface Speaker {
   isKeynote?: boolean | null;
   linkedin?: string | null;
   website?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "thematic-axes".
- */
-export interface ThematicAx {
-  id: number;
-  edition: number | Edition;
-  /**
-   * Stable edition-scoped import key, e.g. AXE-01.
-   */
-  code: string;
-  title: string;
-  description?: string | null;
-  /**
-   * Detailed topics covered by this track, in display order.
-   */
-  topics?:
-    | {
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  order: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1099,7 +1159,33 @@ export interface SubmissionsSelect<T extends boolean = true> {
   author?: T;
   title?: T;
   abstract?: T;
+  track?: T;
+  contributionType?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        affiliation?: T;
+        country?: T;
+        corresponding?: T;
+        presenter?: T;
+        id?: T;
+      };
+  registeredAuthors?: T;
+  declarations?:
+    | T
+    | {
+        originalWork?: T;
+        aiUse?: T;
+        aiUseDetails?: T;
+        declaredAt?: T;
+      };
   file?: T;
+  stage?: T;
+  abstractDecision?: T;
+  abstractFile?: T;
+  fullPaperSubmittedAt?: T;
   locale?: T;
   status?: T;
   reviewNotes?: T;
@@ -1300,6 +1386,8 @@ export interface EditionsSelect<T extends boolean = true> {
   bannerImage?: T;
   posterImage?: T;
   submissionsEnabled?: T;
+  submissionMode?: T;
+  fullPaperDeadline?: T;
   registrationEnabled?: T;
   submissionDeadline?: T;
   description?: T;

@@ -11,6 +11,7 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 import { Button } from '@/components/ui/button'
+import { BRAND_NAME, editionBrand } from '@/lib/brand'
 
 export async function Header() {
   const t = await getTranslations('nav')
@@ -23,24 +24,26 @@ export async function Header() {
   return (
     <HeaderShell>
       <div className="container flex h-[4.5rem] items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-7">
+        <div className="flex min-w-0 items-center gap-6 2xl:gap-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none">
             {logo?.url ? (
               <Image
                 src={logo.url}
-                alt={settings?.siteName || 'C2I2A'}
+                alt={settings?.siteName || BRAND_NAME}
                 width={36}
                 height={36}
                 className="h-9 w-9 object-contain"
               />
             ) : (
               <span className="font-display whitespace-nowrap text-xl font-bold tracking-tight text-primary">
-                {settings?.siteName || 'C2I2A'}
-                {edition?.year ? <span className="text-accent">·{edition.year}</span> : null}
+                {settings?.siteName || BRAND_NAME}
+                {edition?.year ? (
+                  <span className="text-accent">’{String(edition.year).slice(-2)}</span>
+                ) : null}
               </span>
             )}
           </Link>
-          <nav className="hidden items-center gap-5 lg:flex" aria-label={t('menu')}>
+          <nav className="hidden items-center gap-4 xl:flex 2xl:gap-6" aria-label={t('menu')}>
             <NavLink href="/" exact>
               {t('home')}
             </NavLink>
@@ -56,21 +59,21 @@ export async function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Button
             asChild
             size="sm"
-            className="hidden bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 sm:inline-flex"
+            className="hidden whitespace-nowrap bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 sm:inline-flex"
           >
             <Link href="/call-for-papers">{t('callForPapers')}</Link>
           </Button>
-          <span className="hidden lg:inline-flex">
+          <span className="hidden xl:inline-flex">
             <UserMenu />
           </span>
           <ThemeToggle />
           <LanguageSwitcher />
           <MobileMenu
-            siteName={settings?.siteName || 'C2I2A'}
+            siteName={editionBrand(settings?.siteName, edition?.year)}
             customPages={customPages.map((page) => ({ slug: page.slug, title: page.title }))}
             registrationEnabled={Boolean(edition?.registrationEnabled || edition?.externalRegistrationUrl)}
             submissionsEnabled={Boolean(edition?.submissionsEnabled || edition?.externalSubmissionUrl)}

@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+
+import { MANUSCRIPT_ACCEPT } from '@/lib/workflow-policy'
 import { useTranslations, useLocale } from 'next-intl'
 import { CircleCheck, FileUp } from 'lucide-react'
 
@@ -9,8 +11,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { SubmissionDeclarationsFieldset } from '@/components/sections/SubmissionDeclarationsFieldset'
+import { SubmissionAuthorsFieldset, type AuthorRow } from '@/components/sections/SubmissionAuthorsFieldset'
 
-export function SubmissionForm() {
+export type SubmissionChoice = { value: string; label: string }
+
+const selectClassName =
+  'border-input bg-transparent focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50'
+
+export function SubmissionForm({
+  tracks = [],
+  contributionTypes = [],
+  twoStage = false,
+  defaultAuthor,
+}: {
+  defaultAuthor?: Partial<AuthorRow>
+  tracks?: SubmissionChoice[]
+  contributionTypes?: SubmissionChoice[]
+  twoStage?: boolean
+}) {
   const t = useTranslations('submission')
   const locale = useLocale() as 'fr' | 'en'
   const [status, setStatus] = React.useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -47,10 +66,63 @@ export function SubmissionForm() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
+          {twoStage ? (
+            <p className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+              {t('twoStageNotice')}
+            </p>
+          ) : null}
           <div className="space-y-2">
             <Label htmlFor="title">{t('paperTitle')} *</Label>
             <Input id="title" name="title" required disabled={status === 'loading'} />
           </div>
+
+          <SubmissionAuthorsFieldset defaultAuthor={defaultAuthor} disabled={status === 'loading'} />
+
+          {tracks.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="track">{t('track')} *</Label>
+              <select
+                id="track"
+                name="track"
+                required
+                defaultValue=""
+                disabled={status === 'loading'}
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  {t('trackPlaceholder')}
+                </option>
+                {tracks.map((track) => (
+                  <option key={track.value} value={track.value}>
+                    {track.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {contributionTypes.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="contributionType">{t('contributionType')} *</Label>
+              <select
+                id="contributionType"
+                name="contributionType"
+                required
+                defaultValue=""
+                disabled={status === 'loading'}
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  {t('contributionTypePlaceholder')}
+                </option>
+                {contributionTypes.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="abstract">{t('abstract')} *</Label>
@@ -65,7 +137,7 @@ export function SubmissionForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="file">{t('file')} *</Label>
+            <Label htmlFor="file">{t(twoStage ? 'fileAbstract' : 'file')} *</Label>
             <label
               htmlFor="file"
               className="flex cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border px-4 py-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
@@ -77,7 +149,7 @@ export function SubmissionForm() {
               id="file"
               name="file"
               type="file"
-              accept="application/pdf"
+              accept={MANUSCRIPT_ACCEPT}
               required
               disabled={status === 'loading'}
               className="sr-only"
@@ -90,6 +162,8 @@ export function SubmissionForm() {
               {t(`errors.${error || 'server_error'}`)}
             </p>
           )}
+
+          <SubmissionDeclarationsFieldset disabled={status === 'loading'} />
 
           <Button type="submit" className="w-full" disabled={status === 'loading'}>
             {status === 'loading' ? '…' : t('submit')}
