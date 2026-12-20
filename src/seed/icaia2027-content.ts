@@ -13,24 +13,22 @@
  * from the argumentaire: "FKJES" → "FSJES" (Kelaâ des Sraghna).
  */
 
-const base = 'https://icaia27.sciencesconf.org'
-
-export const officialLinks = {
-  externalSubmissionUrl: {
-    fr: `${base}/user/submit?lang=fr`,
-    en: `${base}/user/submit?lang=en`,
-  },
-  externalRegistrationUrl: {
-    fr: `${base}/page/page_personnalisable_5?lang=fr`,
-    en: `${base}/page/page_personnalisable_5?lang=en`,
-  },
+/**
+ * ICAIA'27 runs its own intake on this site (organizer decision, 15 Dec 2026):
+ * accounts, two-stage submission and registration all live in our database.
+ * Sciencesconf stays only as a backup, so no public page links out to it.
+ */
+export const onSiteIntake = {
+  // Deadlines are end of day in Marrakech (UTC+1).
+  abstractDeadline: '2027-02-01T22:59:00.000Z',
+  fullPaperDeadline: '2027-03-15T22:59:00.000Z',
   submissionInstructions: {
-    fr: 'Les contributions se déposent sur la plateforme Sciencesconf du colloque, après création d’un compte. Les auteurs peuvent également envoyer leur communication complète par courriel à icaia@eheec.ac.ma.',
-    en: 'Contributions are submitted on the conference’s Sciencesconf platform after creating an account. Authors may also send their full paper by email to icaia@eheec.ac.ma.',
+    fr: 'Les contributions se déposent directement sur ce site, en deux étapes : un résumé étendu (date limite le 1er février 2027), puis, après acceptation, l’article complet (date limite le 15 mars 2027). Créez votre espace auteur avec votre adresse e-mail pour déposer et suivre vos soumissions. Pour toute question : icaia@eheec.ac.ma.',
+    en: 'Contributions are submitted directly on this site in two stages: an extended abstract (deadline 1 February 2027), then, once accepted, the full paper (deadline 15 March 2027). Create your author space with your email address to submit and track your papers. Questions: icaia@eheec.ac.ma.',
   },
   registrationInstructions: {
-    fr: 'Les inscriptions sont ouvertes. Créez un compte sur le site Sciencesconf du colloque et remplissez le formulaire d’inscription en ligne, ou demandez le formulaire d’inscription Google Forms par courriel.',
-    en: 'Registration is open. Create an account on the conference’s Sciencesconf site and complete the online registration form, or request the Google Forms registration form by email.',
+    fr: 'Les inscriptions se font sur ce site. Remplissez le formulaire ci-dessous ; l’équipe d’organisation confirme chaque inscription par e-mail.',
+    en: 'Registration takes place on this site. Complete the form below; the organizing team confirms each registration by email.',
   },
 }
 

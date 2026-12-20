@@ -163,7 +163,7 @@ describe('historical archive imports', () => {
     }).toEqual(idsAfterFirst)
   }, 180_000)
 
-  it('reconciles legacy ICAIA 2027 content with the confirmed calendar and closed intake', async () => {
+  it('reconciles legacy ICAIA 2027 content with the confirmed calendar and on-site intake', async () => {
     if (!payload) throw new Error('Payload was not initialized')
     const first = await seedICAIA2027(payload)
     const firstChildren = await editionChildren(first.editionId)
@@ -241,9 +241,11 @@ describe('historical archive imports', () => {
       contactEmail: 'icaia@eheec.ac.ma',
       contactPhone: '+212 661 34 25 82',
       registrationContactEmail: 'icaia27@eheec.ac.ma',
-      submissionsEnabled: false,
-      submissionDeadline: null,
-      registrationEnabled: false,
+      submissionsEnabled: true,
+      submissionMode: 'two-stage',
+      submissionDeadline: '2027-02-01T22:59:00.000Z',
+      fullPaperDeadline: '2027-03-15T22:59:00.000Z',
+      registrationEnabled: true,
       editionStatus: 'live',
       _status: 'published',
     })
@@ -289,8 +291,8 @@ describe('historical archive imports', () => {
     expect(details.contributionTypes).toHaveLength(5)
     expect(details.registrationFees).toHaveLength(5)
     expect(edition).toMatchObject({
-      externalSubmissionUrl: 'https://icaia27.sciencesconf.org/user/submit?lang=fr',
-      externalRegistrationUrl: 'https://icaia27.sciencesconf.org/page/page_personnalisable_5?lang=fr',
+      externalSubmissionUrl: null,
+      externalRegistrationUrl: null,
       showRegistrationFees: false,
     })
     expect(edition.centralQuestion).toContain('écosystème numérique augmenté')
@@ -309,7 +311,8 @@ describe('historical archive imports', () => {
     const english = await payload.findByID({
       collection: 'editions', id: second.editionId, locale: 'en', fallbackLocale: false, overrideAccess: false,
     })
-    expect(english.externalSubmissionUrl).toBe('https://icaia27.sciencesconf.org/user/submit?lang=en')
+    expect(english.externalSubmissionUrl).toBeFalsy()
+    expect(english.submissionInstructions).toMatch(/directly on this site/)
     expect(english.objectives?.[0]?.text).toMatch(/^Examine recent advances/)
     const englishAxes = await payload.find({
       collection: 'thematic-axes', where: { edition: { equals: second.editionId } },

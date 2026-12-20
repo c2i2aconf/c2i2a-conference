@@ -20,6 +20,8 @@ const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 function form(label: string) {
   const pdf = createMinimalPDFBuffer()
   const data = new FormData()
+  data.set('originalWork', 'on')
+  data.set('aiUse', 'none')
   data.set('title', `Outbox submission ${label}`)
   data.set('abstract', 'A focused integration-test abstract.')
   data.set('file', new File([pdf], `${label}.pdf`, { type: 'application/pdf' }))

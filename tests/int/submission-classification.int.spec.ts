@@ -20,6 +20,8 @@ const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 function form(label: string, fields: { track?: number | string; contributionType?: string }) {
   const data = new FormData()
+  data.set('originalWork', 'on')
+  data.set('aiUse', 'none')
   data.set('title', `Classified submission ${label} ${suffix}`)
   data.set('abstract', 'An integration-test abstract with a track and a contribution type.')
   data.set('file', new File([createMinimalPDFBuffer()], `${label}.pdf`, { type: 'application/pdf' }))

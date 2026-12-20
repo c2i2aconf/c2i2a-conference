@@ -530,6 +530,8 @@ export interface InvitationLetter {
   createdAt: string;
 }
 /**
+ * Proceedings list for an edition (accepted papers with a checked-in presenter): download /fr/account/documents/proceedings/<edition ID>.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
  */
@@ -547,6 +549,33 @@ export interface Submission {
    * Code of a contribution type from the edition’s conference details. Required when the edition defines types.
    */
   contributionType?: string | null;
+  /**
+   * In paper order. Exactly one corresponding author; presenting authors are the ones who will present at the conference.
+   */
+  authors?:
+    | {
+        name: string;
+        email?: string | null;
+        affiliation?: string | null;
+        country?: string | null;
+        corresponding?: boolean | null;
+        presenter?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Empty means no author has a confirmed registration for this edition yet.
+   */
+  registeredAuthors?: string | null;
+  /**
+   * Made by the author at submission time. Read-only.
+   */
+  declarations?: {
+    originalWork?: boolean | null;
+    aiUse?: ('none' | 'language-editing' | 'substantive') | null;
+    aiUseDetails?: string | null;
+    declaredAt?: string | null;
+  };
   /**
    * The manuscript reviewers see. In a two-stage edition this is the extended abstract until the full paper arrives.
    */
@@ -1132,6 +1161,26 @@ export interface SubmissionsSelect<T extends boolean = true> {
   abstract?: T;
   track?: T;
   contributionType?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        affiliation?: T;
+        country?: T;
+        corresponding?: T;
+        presenter?: T;
+        id?: T;
+      };
+  registeredAuthors?: T;
+  declarations?:
+    | T
+    | {
+        originalWork?: T;
+        aiUse?: T;
+        aiUseDetails?: T;
+        declaredAt?: T;
+      };
   file?: T;
   stage?: T;
   abstractDecision?: T;

@@ -6,11 +6,17 @@ import {
   isAdminField,
   isPortalUserOrAdmin,
 } from '../access'
+import {
+  detectManuscriptFormat,
+  docxHasAuthorMetadata,
+  DOCX_MIME,
+  MANUSCRIPT_MIME_TYPES,
+  PDF_MIME,
+} from '../lib/manuscript-file'
 import { requireAnyOpenSubmissionEdition } from '../lib/workflow-boundary'
 import { relationshipID } from '../lib/workflow-boundary'
 import { submitRevisionRound, REVISION_TRANSITION_CONTEXT } from '../lib/revision-workflow'
 import {
-  hasPdfSignature,
   isPortalRole,
   isRevisionRoundOpen,
   SUBMISSION_FILE_LIMIT,
@@ -18,7 +24,7 @@ import {
 } from '../lib/workflow-policy'
 
 /**
- * Private immutable upload collection for original, full-paper, revised, and camera-ready manuscripts (PDF only).
+ * Private immutable upload collection for original, full-paper, revised, and camera-ready manuscripts (PDF or DOCX).
  * Separate from `media` so public images and private papers never mix.
  */
 export const SubmissionFiles: CollectionConfig = {
@@ -85,13 +91,28 @@ export const SubmissionFiles: CollectionConfig = {
       async ({ data, req, operation }) => {
         if (operation !== 'create') return data
         const file = req.file
+        const format = file ? detectManuscriptFormat(file.data) : null
         if (
           !file ||
-          file.mimetype !== 'application/pdf' ||
-          file.size > SUBMISSION_FILE_LIMIT ||
-          !hasPdfSignature(file.data)
+          !format ||
+          file.mimetype !== (format === 'pdf' ? PDF_MIME : DOCX_MIME) ||
+          file.size > SUBMISSION_FILE_LIMIT
         ) {
-          throw new APIError('A valid PDF file of at most 4 MB is required.', 400, undefined, true)
+          throw new APIError(
+            'A valid PDF or DOCX file of at most 4 MB is required.',
+            400,
+            undefined,
+            true,
+          )
+        }
+        // The portal strips DOCX author metadata before upload; direct uploads must arrive clean.
+        if (format === 'docx' && docxHasAuthorMetadata(file.data)) {
+          throw new APIError(
+            'Remove author names from the DOCX properties, comments and tracked changes.',
+            400,
+            undefined,
+            true,
+          )
         }
 
         const kind = (data?.kind ?? 'original-review') as SubmissionFileKind
@@ -346,7 +367,7 @@ export const SubmissionFiles: CollectionConfig = {
     ],
   },
   upload: {
-    mimeTypes: ['application/pdf'],
+    mimeTypes: MANUSCRIPT_MIME_TYPES,
     crop: false,
     focalPoint: false,
   },

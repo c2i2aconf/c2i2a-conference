@@ -97,6 +97,12 @@ export default async function SubmissionPage({
               tracks={tracks}
               contributionTypes={contributionTypes}
               twoStage={edition?.submissionMode === 'two-stage'}
+              defaultAuthor={{
+                name: [user.firstName, user.lastName].filter(Boolean).join(' '),
+                email: user.email,
+                affiliation: user.affiliation ?? '',
+                country: user.country ?? '',
+              }}
             />
           </div>
         ) : (

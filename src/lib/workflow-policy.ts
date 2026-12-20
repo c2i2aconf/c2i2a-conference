@@ -1,6 +1,9 @@
 export const MAGIC_LINK_EMAIL_LIMIT = 3
 export const MAGIC_LINK_IP_LIMIT = 20
 export const SUBMISSION_FILE_LIMIT = 4 * 1024 * 1024
+/** For `<input accept>` on manuscript uploads (PDF or DOCX); some systems only know DOCX by extension. */
+export const MANUSCRIPT_ACCEPT =
+  'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.docx'
 export const SUBMISSION_FILE_KINDS = ['original-review', 'full-paper', 'revision', 'camera-ready'] as const
 export type SubmissionFileKind = (typeof SUBMISSION_FILE_KINDS)[number]
 
