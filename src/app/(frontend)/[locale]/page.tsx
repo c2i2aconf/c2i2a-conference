@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { BRAND_NAME, editionBrand } from '@/lib/brand'
 import Image from 'next/image'
 import { ArrowRight, BookOpen, Building2, ExternalLink, Layers3, LockKeyhole, MapPin } from 'lucide-react'
 import React from 'react'
@@ -34,7 +35,7 @@ export const revalidate = 3600
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const [edition, settings] = await Promise.all([getLiveEdition(locale), getSiteSettings(locale)])
-  const title = edition?.title || settings?.siteName || 'C2I2A'
+  const title = edition?.title || settings?.siteName || BRAND_NAME
   const description = edition?.theme || settings?.siteTagline || undefined
   const image = getMediaUrl(edition?.bannerImage)
   const imageURL = image ? new URL(image, getServerURL()).toString() : `/${locale}/opengraph-image`
@@ -112,7 +113,7 @@ export default async function HomePage({ params }: Props) {
         </Reveal>
         <Reveal delay={0.1}>
           <h1 className="font-display max-w-5xl text-4xl leading-tight font-bold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
-            {edition?.title || settings?.siteName || 'C2I2A'}
+            {edition?.title || settings?.siteName || BRAND_NAME}
           </h1>
         </Reveal>
         <Reveal delay={0.2}>
@@ -208,7 +209,7 @@ export default async function HomePage({ params }: Props) {
             <Reveal>
               <SectionHeading
                 align="left"
-                eyebrow={`C2I2A ${edition.year}`}
+                eyebrow={editionBrand(settings?.siteName, edition.year)}
                 title={t('home.aboutTitle')}
                 subtitle={edition.theme ?? undefined}
               >
