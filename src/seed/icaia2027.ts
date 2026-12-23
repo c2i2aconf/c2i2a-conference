@@ -275,7 +275,7 @@ export async function importICAIA2027(
     externalRegistrationUrl: null,
     registrationInstructions: onSiteIntake.registrationInstructions.fr,
     // Sciencesconf publishes no fee grid; organizers chose to follow it.
-    showRegistrationFees: false,
+    showRegistrationFees: true,
     centralQuestion: centralQuestion.fr,
     objectives: objectives.map(({ fr }) => ({ text: fr })),
     submissionsEnabled: true,
