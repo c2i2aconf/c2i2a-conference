@@ -17,7 +17,7 @@ import {
 } from '@/lib/queries'
 import { getServerURL } from '@/lib/server-url'
 import { formatDate, toDateUTC } from '@/lib/dates'
-import { getMediaUrl, getMediaVariant } from '@/lib/media'
+import { getMediaOriginal, getMediaUrl, getMediaVariant } from '@/lib/media'
 import { Reveal } from '@/components/motion/Reveal'
 import { Countdown } from '@/components/sections/Countdown'
 import { ConferenceDateDisplay } from '@/components/sections/ConferenceDateDisplay'
@@ -419,7 +419,7 @@ export default async function HomePage({ params }: Props) {
             </Reveal>
             <div className="mt-14 flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
               {sponsors.map((sponsor) => {
-                const logo = getMediaVariant(sponsor.logo, 'thumbnail')
+                const logo = getMediaOriginal(sponsor.logo)
                 const content = logo ? (
                   <Image
                     src={logo.url}

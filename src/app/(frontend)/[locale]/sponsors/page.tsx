@@ -3,7 +3,7 @@ import Image from 'next/image'
 import type { Metadata } from 'next'
 
 import { getLiveEdition, getSponsors } from '@/lib/queries'
-import { getMediaVariant } from '@/lib/media'
+import { getMediaOriginal } from '@/lib/media'
 import { PageHero } from '@/components/sections/PageHero'
 import { Sponsor } from '@/payload-types'
 
@@ -73,7 +73,7 @@ export default async function SponsorsPage({
                     className={`flex flex-wrap justify-center gap-6 ${isPlatinum ? 'max-w-4xl mx-auto' : ''}`}
                   >
                     {section.items.map((sponsor) => {
-                      const logo = getMediaVariant(sponsor.logo, 'thumbnail')
+                      const logo = getMediaOriginal(sponsor.logo)
                       const cardClasses = `block bg-white p-6 rounded-xl border hover:shadow-lg transition-all ${
                         isPlatinum
                           ? 'w-full md:w-80 h-48'
