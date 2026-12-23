@@ -63,7 +63,9 @@ export default async function CommitteesPage({
                       <p className="font-display text-lg leading-snug font-semibold">
                         {member.name}
                       </p>
-                      {member.role && <p className="mt-0.5 font-medium text-primary">{member.role}</p>}
+                      {member.role && (
+                        <p className="mt-0.5 font-medium text-primary">{member.role}</p>
+                      )}
                       {member.affiliation && (
                         <p className="mt-0.5 text-muted-foreground">{member.affiliation}</p>
                       )}

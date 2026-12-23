@@ -34,7 +34,9 @@ export default async function RegistrationPage({
   const t = await getTranslations({ locale, namespace: 'registration' })
   const edition = await getLiveEdition(locale)
   const details = edition ? await getConferenceDetails(edition.id, locale) : null
-  const externalRegistrationUrl = edition?.registrationEnabled ? null : edition?.externalRegistrationUrl
+  const externalRegistrationUrl = edition?.registrationEnabled
+    ? null
+    : edition?.externalRegistrationUrl
   const showFees = edition?.showRegistrationFees !== false
 
   return (
@@ -56,7 +58,10 @@ export default async function RegistrationPage({
               {edition?.registrationContactEmail && (
                 <p className="mt-2 text-sm">
                   {t('enquiries')}{' '}
-                  <a className="break-all underline" href={`mailto:${edition.registrationContactEmail}`}>
+                  <a
+                    className="break-all underline"
+                    href={`mailto:${edition.registrationContactEmail}`}
+                  >
                     {edition.registrationContactEmail}
                   </a>
                 </p>
@@ -80,7 +85,10 @@ export default async function RegistrationPage({
               {edition?.registrationContactEmail && (
                 <p className="mt-2 text-sm">
                   {t('enquiries')}{' '}
-                  <a className="break-all underline" href={`mailto:${edition.registrationContactEmail}`}>
+                  <a
+                    className="break-all underline"
+                    href={`mailto:${edition.registrationContactEmail}`}
+                  >
                     {edition.registrationContactEmail}
                   </a>
                 </p>
@@ -90,10 +98,7 @@ export default async function RegistrationPage({
         ) : null}
         {showFees && details?.registrationFees?.length ? (
           <div className="mb-12">
-            <SectionHeading
-              title={t('fees')}
-              subtitle={t('feesSubtitle')}
-            />
+            <SectionHeading title={t('fees')} subtitle={t('feesSubtitle')} />
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {details.registrationFees.map((fee) => (
                 <Card key={fee.id ?? fee.code} className="academic-card py-0">

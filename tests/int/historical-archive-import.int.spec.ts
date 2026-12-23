@@ -308,10 +308,15 @@ describe('historical archive imports', () => {
     expect(second.committeesCreated).toBe(0)
     expect(children.sponsors.docs).toHaveLength(10)
     expect(second.partnersCreated).toBe(0)
+    expect(children.sponsors.docs.every(({ logo }) => Boolean(logo))).toBe(true)
+    const description = JSON.stringify(edition.description)
+    expect(description).toContain('Trois enjeux')
+    expect(description).toContain('/fr/call-for-papers')
     const english = await payload.findByID({
       collection: 'editions', id: second.editionId, locale: 'en', fallbackLocale: false, overrideAccess: false,
     })
     expect(english.externalSubmissionUrl).toBeFalsy()
+    expect(JSON.stringify(english.description)).toContain('Three challenges')
     expect(english.submissionInstructions).toMatch(/directly on this site/)
     expect(english.objectives?.[0]?.text).toMatch(/^Examine recent advances/)
     const englishAxes = await payload.find({

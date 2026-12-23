@@ -141,111 +141,106 @@ export default async function CallForPapersPage({
         </section>
       )}
 
-        {details && (
-          <section className="container section-pad">
-            <SectionHeading
-              title={t('requirementsTitle')}
-              subtitle={t('requirementsSubtitle')}
-            />
-            <div className="mt-10 grid gap-5 lg:grid-cols-2">
-              <Card className="academic-card py-0">
-                <CardContent className="p-7 lg:p-9">
-                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
-                    <Languages className="h-6 w-6 shrink-0 text-primary" />
-                    {t('contributions')}
-                  </h3>
-                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
-                    {details.contributionTypes?.map((item) => (
-                      <li key={item.id ?? item.code}>{item.label}</li>
-                    ))}
-                  </ul>
-                  {languages?.length ? (
-                    <p className="mt-5">
-                      <strong>{t('submissionLanguages')}:</strong> {languages.join(', ')}
-                    </p>
-                  ) : null}
-                  {details.englishAbstractRequired && (
-                    <p className="mt-2">{t('englishAbstract')}</p>
-                  )}
-                </CardContent>
-              </Card>
+      {details && (
+        <section className="container section-pad">
+          <SectionHeading title={t('requirementsTitle')} subtitle={t('requirementsSubtitle')} />
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <Card className="academic-card py-0">
+              <CardContent className="p-7 lg:p-9">
+                <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                  <Languages className="h-6 w-6 shrink-0 text-primary" />
+                  {t('contributions')}
+                </h3>
+                <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
+                  {details.contributionTypes?.map((item) => (
+                    <li key={item.id ?? item.code}>{item.label}</li>
+                  ))}
+                </ul>
+                {languages?.length ? (
+                  <p className="mt-5">
+                    <strong>{t('submissionLanguages')}:</strong> {languages.join(', ')}
+                  </p>
+                ) : null}
+                {details.englishAbstractRequired && <p className="mt-2">{t('englishAbstract')}</p>}
+              </CardContent>
+            </Card>
 
-              <Card className="academic-card py-0">
-                <CardContent className="p-7 lg:p-9">
-                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
-                    <FileCheck2 className="h-6 w-6 shrink-0 text-primary" />
-                    {t('format')}
-                  </h3>
-                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
-                    {details.extendedAbstractMinWords != null &&
-                      details.extendedAbstractMaxWords != null && (
-                        <li>
-                          {t('extendedAbstract', {
-                            min: details.extendedAbstractMinWords,
-                            max: details.extendedAbstractMaxWords,
-                          })}
-                        </li>
-                      )}
-                    {details.fullPaperMaxPages != null && (
+            <Card className="academic-card py-0">
+              <CardContent className="p-7 lg:p-9">
+                <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                  <FileCheck2 className="h-6 w-6 shrink-0 text-primary" />
+                  {t('format')}
+                </h3>
+                <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
+                  {details.extendedAbstractMinWords != null &&
+                    details.extendedAbstractMaxWords != null && (
                       <li>
-                        {details.fullPaperMinPages != null
-                          ? t('fullPaper', {
-                              min: details.fullPaperMinPages,
-                              max: details.fullPaperMaxPages,
-                            })
-                          : t('fullPaperMax', { max: details.fullPaperMaxPages })}
-                      </li>
-                    )}
-                    {details.acceptedFormats?.length ? (
-                      <li>
-                        {t('acceptedFormats', {
-                          formats: details.acceptedFormats.join(', ').toUpperCase(),
+                        {t('extendedAbstract', {
+                          min: details.extendedAbstractMinWords,
+                          max: details.extendedAbstractMaxWords,
                         })}
                       </li>
-                    ) : null}
-                    {details.anonymizedManuscriptRequired && <li>{t('anonymizedManuscript')}</li>}
-                    {details.separateAuthorCoverSheetRequired && <li>{t('coverSheet')}</li>}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card className="academic-card py-0">
-                <CardContent className="p-7 lg:p-9">
-                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
-                    <BookOpenCheck className="h-6 w-6 shrink-0 text-primary" />
-                    {t('review')}
-                  </h3>
-                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
-                    {details.reviewersPerSubmission != null && (
-                      <li>{t('reviewers', { count: details.reviewersPerSubmission })}</li>
                     )}
-                    {details.thirdReviewerOnDisagreement && <li>{t('thirdReviewer')}</li>}
-                    {outcomes?.length ? (
-                      <li>{t('decisions', { outcomes: outcomes.join(', ') })}</li>
-                    ) : null}
-                    {details.anonymizedReportsReturned && <li>{t('reportsReturned')}</li>}
-                  </ul>
-                </CardContent>
-              </Card>
+                  {details.fullPaperMaxPages != null && (
+                    <li>
+                      {details.fullPaperMinPages != null
+                        ? t('fullPaper', {
+                            min: details.fullPaperMinPages,
+                            max: details.fullPaperMaxPages,
+                          })
+                        : t('fullPaperMax', { max: details.fullPaperMaxPages })}
+                    </li>
+                  )}
+                  {details.acceptedFormats?.length ? (
+                    <li>
+                      {t('acceptedFormats', {
+                        formats: details.acceptedFormats.join(', ').toUpperCase(),
+                      })}
+                    </li>
+                  ) : null}
+                  {details.anonymizedManuscriptRequired && <li>{t('anonymizedManuscript')}</li>}
+                  {details.separateAuthorCoverSheetRequired && <li>{t('coverSheet')}</li>}
+                </ul>
+              </CardContent>
+            </Card>
 
-              <Card className="academic-card py-0">
-                <CardContent className="p-7 lg:p-9">
-                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
-                    <ScrollText className="h-6 w-6 shrink-0 text-primary" />
-                    {t('publication')}
-                  </h3>
-                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
-                    {details.isbnProceedings && <li>{t('isbnProceedings')}</li>}
-                    {details.partnerJournalSelection && <li>{t('partnerJournalSelection')}</li>}
-                    {details.registrationRequired && <li>{t('registrationRequired')}</li>}
-                    {details.paymentProofRequired && <li>{t('paymentProof')}</li>}
-                    {details.invitationLettersAvailable && <li>{t('invitationLetters')}</li>}
-                  </ul>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-        )}
+            <Card className="academic-card py-0">
+              <CardContent className="p-7 lg:p-9">
+                <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                  <BookOpenCheck className="h-6 w-6 shrink-0 text-primary" />
+                  {t('review')}
+                </h3>
+                <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
+                  {details.reviewersPerSubmission != null && (
+                    <li>{t('reviewers', { count: details.reviewersPerSubmission })}</li>
+                  )}
+                  {details.thirdReviewerOnDisagreement && <li>{t('thirdReviewer')}</li>}
+                  {outcomes?.length ? (
+                    <li>{t('decisions', { outcomes: outcomes.join(', ') })}</li>
+                  ) : null}
+                  {details.anonymizedReportsReturned && <li>{t('reportsReturned')}</li>}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="academic-card py-0">
+              <CardContent className="p-7 lg:p-9">
+                <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                  <ScrollText className="h-6 w-6 shrink-0 text-primary" />
+                  {t('publication')}
+                </h3>
+                <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
+                  {details.isbnProceedings && <li>{t('isbnProceedings')}</li>}
+                  {details.partnerJournalSelection && <li>{t('partnerJournalSelection')}</li>}
+                  {details.registrationRequired && <li>{t('registrationRequired')}</li>}
+                  {details.paymentProofRequired && <li>{t('paymentProof')}</li>}
+                  {details.invitationLettersAvailable && <li>{t('invitationLetters')}</li>}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
     </>
   )
 }

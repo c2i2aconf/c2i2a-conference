@@ -28,7 +28,15 @@ const arc = (
   )
 }
 /** Horizontal hatching that gives a rectangle a solid face. */
-const hatch = (x0: number, y0: number, x1: number, y1: number, rows: number, depth = 0.12, weight = 0.5) =>
+const hatch = (
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  rows: number,
+  depth = 0.12,
+  weight = 0.5,
+) =>
   Array.from({ length: rows }, (_, i) => {
     const y = y0 + ((y1 - y0) * (i + 0.5)) / rows
     return line([[x0, y], [x1, y]], depth, weight) // prettier-ignore
@@ -163,7 +171,10 @@ function koutoubia(): Stroke[] {
       return line(
         Array.from({ length: 12 }, (_, i): Point => {
           const k = i / 11
-          return [top[0] + Math.cos(a) * 0.26 * k, top[1] + Math.sin(a) * 0.1 * k + 0.12 * k - 0.24 * k * k]
+          return [
+            top[0] + Math.cos(a) * 0.26 * k,
+            top[1] + Math.sin(a) * 0.1 * k + 0.12 * k - 0.24 * k * k,
+          ]
         }),
         0.06,
         1.3,

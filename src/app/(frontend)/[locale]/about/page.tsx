@@ -3,6 +3,7 @@ import { editionBrand } from '@/lib/brand'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 
+import { getMediaOriginal } from '@/lib/media'
 import { getLiveEdition, getSiteSettings } from '@/lib/queries'
 import { PageHero } from '@/components/sections/PageHero'
 import { ConferenceDateDisplay } from '@/components/sections/ConferenceDateDisplay'
@@ -36,10 +37,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const tNav = await getTranslations({ locale, namespace: 'nav' })
   const outline = articleOutline(edition?.description)
 
-  const poster =
-    edition?.posterImage && typeof edition.posterImage === 'object' && edition.posterImage.url
-      ? edition.posterImage
-      : null
+  const poster = getMediaOriginal(edition?.posterImage)
 
   return (
     <>
@@ -91,7 +89,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   </ul>
                 </nav>
               )}
-              {poster?.url && (
+              {poster && (
                 <figure className="academic-card overflow-hidden">
                   <Image
                     src={poster.url}

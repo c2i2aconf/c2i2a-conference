@@ -64,7 +64,12 @@ export function PointCloud({
         context.globalAlpha = Math.min(1, Math.max(0.16, 0.62 - z * 0.55 + (bright ? 0.35 : 0)))
         context.fillStyle = bright ? highlight : color
         const dot = (bright ? 2.3 : 1.55) * (count < 1000 ? 0.75 : 1) * ratio * scale
-        context.fillRect(width / 2 + x * scale * size, height / 2 - current[j + 1] * scale * size, dot, dot)
+        context.fillRect(
+          width / 2 + x * scale * size,
+          height / 2 - current[j + 1] * scale * size,
+          dot,
+          dot,
+        )
       }
       context.globalAlpha = 1
     }

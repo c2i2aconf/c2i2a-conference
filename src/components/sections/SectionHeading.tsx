@@ -12,7 +12,12 @@ interface SectionHeadingProps {
 }
 
 /** Uniform section header: display title, optional subtitle and action. */
-export function SectionHeading({ title, subtitle, inverse = false, children }: SectionHeadingProps) {
+export function SectionHeading({
+  title,
+  subtitle,
+  inverse = false,
+  children,
+}: SectionHeadingProps) {
   return (
     <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
       <div className="max-w-3xl">

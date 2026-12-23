@@ -146,7 +146,11 @@ export function AtlasTerrain({ anchorId, horizon = -0.2, seed = 3, className }: 
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false })
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: false,
+    })
     if (!gl) return
     const mesh = compile(gl, MESH_VERTEX, MESH_FRAGMENT)
     const points = compile(gl, POINT_VERTEX, POINT_FRAGMENT)
@@ -250,7 +254,12 @@ export function AtlasTerrain({ anchorId, horizon = -0.2, seed = 3, className }: 
       fill(buffers.arcSeed, new Float32Array(arcSeeds))
     }
 
-    const bind = (program: WebGLProgram, name: string, buffer: WebGLBuffer | null, size: number) => {
+    const bind = (
+      program: WebGLProgram,
+      name: string,
+      buffer: WebGLBuffer | null,
+      size: number,
+    ) => {
       const location = gl.getAttribLocation(program, name)
       if (location < 0) return
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer)

@@ -55,7 +55,10 @@ export default async function DatesPage({ params }: { params: Promise<{ locale: 
                 >
                   <time
                     dateTime={item.date.slice(0, 10)}
-                    className={cn('font-display flex items-baseline gap-3', !isNext && 'text-primary')}
+                    className={cn(
+                      'font-display flex items-baseline gap-3',
+                      !isNext && 'text-primary',
+                    )}
                   >
                     <span className="text-5xl leading-none font-bold tracking-tight whitespace-nowrap tabular-nums lg:text-7xl">
                       {toDateUTC(item.date).getUTCDate()}

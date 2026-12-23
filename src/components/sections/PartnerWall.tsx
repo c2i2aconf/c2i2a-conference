@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import { getMediaDoc } from '@/lib/media'
+import { getMediaOriginal } from '@/lib/media'
 import { cn } from '@/lib/utils'
 import type { Sponsor } from '@/payload-types'
 
@@ -27,7 +27,7 @@ export function PartnerWall({
       )}
     >
       {partners.map((partner) => {
-        const logo = getMediaDoc(partner.logo)
+        const logo = getMediaOriginal(partner.logo)
         const content = (
           <>
             <span
@@ -36,13 +36,15 @@ export function PartnerWall({
                 detailed ? 'aspect-[16/9]' : 'aspect-[4/3]',
               )}
             >
-              {logo?.url ? (
+              {logo ? (
                 <span className="relative h-full w-full">
                   <Image
                     src={logo.url}
                     alt=""
                     fill
-                    sizes={detailed ? '(max-width: 640px) 90vw, 380px' : '(max-width: 768px) 45vw, 230px'}
+                    sizes={
+                      detailed ? '(max-width: 640px) 90vw, 380px' : '(max-width: 768px) 45vw, 230px'
+                    }
                     className="object-contain transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>
@@ -55,12 +57,12 @@ export function PartnerWall({
                 </span>
               )}
             </span>
-            {(logo?.url || detailed) && (
+            {(logo || detailed) && (
               <span className="mt-3 block leading-snug font-semibold text-pretty group-hover:text-primary">
                 {partner.name}
               </span>
             )}
-            {!logo?.url && !detailed && <span className="sr-only">{partner.name}</span>}
+            {!logo && !detailed && <span className="sr-only">{partner.name}</span>}
             {detailed && partner.description && (
               <span className="mt-1 block leading-snug text-muted-foreground">
                 {partner.description}

@@ -103,7 +103,14 @@ export default async function HomePage({ params }: Props) {
       >
         {heroImage && (
           <>
-            <Image src={heroImage} alt="" fill priority sizes="100vw" className="-z-30 object-cover" />
+            <Image
+              src={heroImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="-z-30 object-cover"
+            />
             <div aria-hidden className="absolute inset-0 -z-30 bg-field/75" />
           </>
         )}
@@ -167,7 +174,11 @@ export default async function HomePage({ params }: Props) {
                   </Button>
                 ) : edition.externalSubmissionUrl ? (
                   <Button asChild size="lg" variant="outline" className={outlineOnDark}>
-                    <a href={edition.externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={edition.externalSubmissionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t('common.submit')}
                       <ExternalLink className="h-4 w-4" />
                     </a>
@@ -336,7 +347,11 @@ export default async function HomePage({ params }: Props) {
                 {nextDate.label}
               </p>
               <p className="mt-2 text-lg">
-                {formatDate(nextDate.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                {formatDate(nextDate.date, locale, {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
               </p>
             </div>
           </div>
