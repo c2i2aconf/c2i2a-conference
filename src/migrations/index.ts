@@ -16,6 +16,7 @@ import * as migration_20261215_134000_import_icaia_2027_content from './20261215
 import * as migration_20261215_150000_icaia_2027_on_site_intake from './20261215_150000_icaia_2027_on_site_intake';
 import * as migration_20261215_160000_rename_site_to_icaia from './20261215_160000_rename_site_to_icaia';
 import * as migration_20261215_170000_icaia_2027_payment_proofs from './20261215_170000_icaia_2027_payment_proofs';
+import * as migration_20261223_110000_icaia_2027_deadline_times from './20261223_110000_icaia_2027_deadline_times';
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20261215_170000_icaia_2027_payment_proofs.up,
     down: migration_20261215_170000_icaia_2027_payment_proofs.down,
     name: '20261215_170000_icaia_2027_payment_proofs',
+  },
+  {
+    up: migration_20261223_110000_icaia_2027_deadline_times.up,
+    down: migration_20261223_110000_icaia_2027_deadline_times.down,
+    name: '20261223_110000_icaia_2027_deadline_times',
   },
 ];

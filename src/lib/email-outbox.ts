@@ -444,6 +444,8 @@ export async function processEmailOutbox(
   payload: Payload,
   options: {
     limit?: number
+    /** Pause between two sends, to respect the provider's rate limit. */
+    intervalMs?: number
     now?: Date
     fetchImpl?: typeof fetch
     random?: () => number
@@ -469,6 +471,9 @@ export async function processEmailOutbox(
   let sent = 0
   let maintained = false
   while (claimed < limit) {
+    if (claimed > 0 && options.intervalMs) {
+      await new Promise((resolve) => setTimeout(resolve, options.intervalMs))
+    }
     const job = await claimJob(adapter.pool, options.eventKey, options.eventKeyPrefix)
     await options.afterClaimAttempt?.(job?.id ?? null)
     if (!job) {

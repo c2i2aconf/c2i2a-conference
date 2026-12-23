@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
 import { abstractAcceptedEmail, submissionDecisionEmail } from '@/emails/templates'
+import { deliverEmailAfterResponse } from '@/lib/email-delivery'
 import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
 import { MAX_SUBMISSION_AUTHORS, normalizeSubmissionAuthors } from '@/lib/submission-authors'
@@ -542,6 +543,7 @@ export const Submissions: CollectionConfig = {
                 }),
               },
             })
+            deliverEmailAfterResponse(req.payload, `abstract-accepted:${doc.id}`)
           }
         }
         if (
@@ -579,6 +581,7 @@ export const Submissions: CollectionConfig = {
             }),
           },
         })
+        deliverEmailAfterResponse(req.payload, `submission-decision:${doc.id}:${doc.status}`)
         return doc
       },
     ],
