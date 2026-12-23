@@ -2,10 +2,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Metadata } from 'next'
 
 import { getLiveEdition, getImportantDates } from '@/lib/queries'
-import { formatDate } from '@/lib/dates'
+import { formatDate, toDateUTC } from '@/lib/dates'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { PageHero } from '@/components/sections/PageHero'
-import { CalendarDays } from 'lucide-react'
 
 // CMS edits revalidate on demand (collection hooks); hourly ISR is the fallback
 export const revalidate = 3600
@@ -31,61 +31,64 @@ export default async function DatesPage({ params }: { params: Promise<{ locale: 
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   )
 
-  function getStatusColor(status: string) {
-    switch (status) {
-      case 'open':
-        return 'bg-amber-500 text-white hover:bg-amber-600' // Gold
-      case 'closed':
-        return 'bg-muted text-muted-foreground hover:bg-muted'
-      case 'extended':
-        return 'bg-primary text-primary-foreground hover:bg-primary/90'
-      default:
-        return 'bg-secondary text-secondary-foreground'
-    }
-  }
+  const nextIndex = chronologicalDates.findIndex((item) => toDateUTC(item.date) >= new Date())
 
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
-      <div className="container section-pad mx-auto max-w-5xl">
+      <div className="container section-pad">
         {!edition || dates.length === 0 ? (
-          <p className="text-center text-muted-foreground">{t('empty')}</p>
+          <p className="text-lg text-muted-foreground">{t('empty')}</p>
         ) : (
-          <ol className="relative space-y-5 before:absolute before:bottom-8 before:left-[1.15rem] before:top-8 before:w-px before:bg-border md:before:left-8">
+          <ol>
             {chronologicalDates.map((item, index) => {
-              const dateStr = formatDate(item.date, locale, {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })
-              const endStr = item.endDate
-                ? formatDate(item.endDate, locale, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : null
-
+              const isNext = index === nextIndex
               return (
-                <li key={item.id} className="relative pl-12 md:pl-20">
-                  <span className="absolute left-0 top-7 z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-background bg-primary text-xs font-bold text-primary-foreground md:left-3">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <article className="academic-card p-5 sm:p-6">
-                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                      <div>
-                        <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-                          <CalendarDays className="h-4 w-4" />
-                          {dateStr} {endStr ? ` – ${endStr}` : ''}
-                        </p>
-                        <h2 className="mt-2 text-lg font-semibold sm:text-xl">{item.label}</h2>
-                      </div>
-                      <Badge className={getStatusColor(item.status)} variant="secondary">
-                        {t(item.status)}
-                      </Badge>
-                    </div>
-                    {item.note && <p className="text-sm mt-2 text-foreground/80">{item.note}</p>}
-                  </article>
+                <li
+                  key={item.id}
+                  className={cn(
+                    'reveal grid items-center gap-x-8 gap-y-3 py-7 sm:grid-cols-[15rem_minmax(0,1fr)_auto] lg:grid-cols-[22rem_minmax(0,1fr)_auto]',
+                    isNext
+                      ? '-mx-4 rounded-3xl bg-accent px-4 text-night sm:py-10'
+                      : 'border-b',
+                  )}
+                >
+                  <time
+                    dateTime={item.date.slice(0, 10)}
+                    className={cn(
+                      'font-display flex items-baseline gap-3',
+                      !isNext && 'text-primary',
+                    )}
+                  >
+                    <span className="text-5xl leading-none font-bold tracking-tight whitespace-nowrap tabular-nums lg:text-7xl">
+                      {toDateUTC(item.date).getUTCDate()}
+                      {item.endDate && `–${toDateUTC(item.endDate).getUTCDate()}`}
+                    </span>
+                    <span className="text-lg leading-tight font-medium">
+                      {formatDate(item.endDate || item.date, locale, {
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  </time>
+                  <div>
+                    <h2 className="font-display text-xl leading-snug font-semibold text-pretty lg:text-2xl">
+                      {item.label}
+                    </h2>
+                    {item.note && (
+                      <p className={cn('mt-1', !isNext && 'text-muted-foreground')}>{item.note}</p>
+                    )}
+                  </div>
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      'px-3 py-1 text-sm',
+                      isNext && 'bg-night text-white',
+                      item.status === 'extended' && 'bg-ochre text-white',
+                    )}
+                  >
+                    {t(item.status)}
+                  </Badge>
                 </li>
               )
             })}

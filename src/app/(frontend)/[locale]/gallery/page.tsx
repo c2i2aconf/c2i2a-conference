@@ -35,7 +35,7 @@ export default async function GalleryPage({
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
-      <div className="container py-12 md:py-20">
+      <div className="container section-pad">
         {!edition || items.length === 0 ? (
           <p className="text-center text-muted-foreground">{t('empty')}</p>
         ) : (

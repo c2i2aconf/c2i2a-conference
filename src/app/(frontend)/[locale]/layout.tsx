@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Space_Grotesk } from 'next/font/google'
+import { Funnel_Display, Funnel_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider, hasLocale, type AbstractIntlMessages } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
@@ -16,15 +16,15 @@ import '../globals.css'
 /** Namespaces used by client components — the rest stay server-only. */
 const CLIENT_NAMESPACES = ['common', 'nav', 'auth', 'program', 'registration', 'submission']
 
-const inter = Inter({
+const funnelSans = Funnel_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-funnel-sans',
   display: 'swap',
 })
 
-const spaceGrotesk = Space_Grotesk({
+const funnelDisplay = Funnel_Display({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
+  variable: '--font-funnel-display',
   display: 'swap',
 })
 
@@ -71,7 +71,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans`}>
+      <body className={`${funnelSans.variable} ${funnelDisplay.variable} font-sans`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <NextIntlClientProvider messages={clientMessages}>
             <div className="relative flex min-h-screen flex-col">

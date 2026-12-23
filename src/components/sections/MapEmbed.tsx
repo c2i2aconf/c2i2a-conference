@@ -1,11 +1,10 @@
-import { MapPin } from 'lucide-react'
-
+import { PointCloud } from '@/components/visual/PointCloud'
 import { cn } from '@/lib/utils'
 
 type MapEmbedProps = {
   /** Google Maps URL from the edition; only `…embed…` URLs render as an iframe */
   url?: string | null
-  /** Accessible iframe title (also the placeholder label when no embed is available) */
+  /** Accessible iframe title */
   title: string
   /** Classes controlling the frame size, e.g. `h-full min-h-[320px]` */
   className?: string
@@ -17,7 +16,7 @@ export function MapEmbed({ url, title, className = 'h-full min-h-[320px]' }: Map
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-border bg-muted shadow-sm',
+        'overflow-hidden rounded-3xl border border-border bg-muted',
         className
       )}
     >
@@ -31,9 +30,8 @@ export function MapEmbed({ url, title, className = 'h-full min-h-[320px]' }: Map
           allowFullScreen
         />
       ) : (
-        <div className={cn('flex items-center justify-center text-muted-foreground', className)}>
-          <MapPin className="mr-2 h-5 w-5" />
-          {title}
+        <div className={cn('bg-ochre', className)}>
+          <PointCloud shape="koutoubia" color="#fff1e2" highlight="#ffd261" />
         </div>
       )}
     </div>

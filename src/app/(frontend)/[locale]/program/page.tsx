@@ -35,7 +35,7 @@ export default async function ProgramPage({
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
-      <section className="container py-12 md:py-20">
+      <section className="container section-pad">
         {!edition || sessions.length === 0 ? (
           <p className="text-center text-muted-foreground">{t('empty')}</p>
         ) : (

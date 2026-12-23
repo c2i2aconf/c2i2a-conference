@@ -30,7 +30,7 @@ export default async function LoginPage({
   return (
     <>
       <PageHero title={t('loginTitle')} subtitle={t('loginSubtitle')} />
-      <section className="container py-16 md:py-24">
+      <section className="container section-pad">
         <MagicLinkForm urlError={error} />
       </section>
     </>

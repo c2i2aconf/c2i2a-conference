@@ -17,7 +17,7 @@ function getBadgeColor(type: ScheduleSession['type']) {
   switch (type) {
     case 'keynote': return 'bg-primary text-primary-foreground'
     case 'ceremony': return 'bg-accent text-accent-foreground'
-    case 'break': return 'bg-amber-500 text-white border-amber-500 hover:bg-amber-600'
+    case 'break': return 'bg-ochre text-white'
     case 'session': return 'bg-secondary text-secondary-foreground'
     default: return ''
   }
@@ -27,7 +27,7 @@ function getBorderColor(type: ScheduleSession['type']) {
   switch (type) {
     case 'keynote': return 'border-l-primary'
     case 'ceremony': return 'border-l-accent'
-    case 'break': return 'border-l-amber-500'
+    case 'break': return 'border-l-ochre'
     case 'session': return 'border-l-secondary'
     default: return 'border-l-muted'
   }

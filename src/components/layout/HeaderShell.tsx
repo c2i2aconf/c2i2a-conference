@@ -1,9 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { cn } from '@/lib/utils'
 
-/** Sticky glass header that gains a shadow once the page is scrolled. */
+/** Sticky header: transparent over a hero, solid once the page is scrolled (see globals.css). */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = React.useState(false)
 
@@ -16,10 +15,8 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
 
   return (
     <header
-      className={cn(
-        'sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md transition-shadow duration-300 supports-[backdrop-filter]:bg-background/60',
-        scrolled && 'shadow-[0_1px_12px_oklch(0.2_0.05_264/0.12)]',
-      )}
+      data-top={!scrolled}
+      className="sticky top-0 z-50 w-full border-b bg-background/95 text-foreground backdrop-blur-md transition-colors duration-300"
     >
       {children}
     </header>

@@ -38,7 +38,7 @@ export default async function ContactPage({
       <PageHero title={t('title')} subtitle={t('subtitle')} />
 
       <section className="container section-pad">
-        <div className={`mx-auto grid max-w-4xl gap-6 sm:grid-cols-2 ${phone ? '' : 'lg:grid-cols-3'}`}>
+        <div className={`grid gap-5 sm:grid-cols-2 ${phone ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
           <Reveal>
             {email ? (
               <a href={`mailto:${email}`} className="block h-full">
@@ -47,7 +47,7 @@ export default async function ContactPage({
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Mail className="h-5 w-5" />
                     </span>
-                    <h2 className="mt-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h2 className="mt-4 text-base text-muted-foreground">
                       {t('email')}
                     </h2>
                     <p className="mt-2 break-all font-medium text-foreground">{email}</p>
@@ -65,7 +65,7 @@ export default async function ContactPage({
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Phone aria-hidden className="h-5 w-5" />
                     </span>
-                    <h2 className="mt-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h2 className="mt-4 text-base text-muted-foreground">
                       {t('phone')}
                     </h2>
                     <p className="mt-2 font-medium text-foreground">{phone}</p>
@@ -81,7 +81,7 @@ export default async function ContactPage({
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Building2 className="h-5 w-5" />
                 </span>
-                <h2 className="mt-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="mt-4 text-base text-muted-foreground">
                   {t('organization')}
                 </h2>
                 <p className="mt-2 font-medium text-foreground">{settings?.organizationName}</p>
@@ -100,7 +100,7 @@ export default async function ContactPage({
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Share2 className="h-5 w-5" />
                 </span>
-                <h2 className="mt-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="mt-4 text-base text-muted-foreground">
                   {t('socials')}
                 </h2>
                 {settings?.socials && settings.socials.length > 0 ? (

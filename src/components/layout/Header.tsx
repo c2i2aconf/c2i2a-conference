@@ -12,21 +12,21 @@ import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 import { Button } from '@/components/ui/button'
 import { BRAND_NAME, editionBrand } from '@/lib/brand'
+import { getMediaOriginal } from '@/lib/media'
 
 export async function Header() {
   const t = await getTranslations('nav')
   const locale = (await getLocale()) as 'fr' | 'en'
   const [settings, edition] = await Promise.all([getSiteSettings(locale), getLiveEdition(locale)])
   const customPages = edition ? await getNavigationPages(edition.id, locale) : []
-  const logo =
-    settings?.logo && typeof settings.logo === 'object' && settings.logo.url ? settings.logo : null
+  const logo = getMediaOriginal(settings?.logo)
 
   return (
     <HeaderShell>
       <div className="container flex h-[4.5rem] items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-6 2xl:gap-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none">
-            {logo?.url ? (
+            {logo ? (
               <Image
                 src={logo.url}
                 alt={settings?.siteName || BRAND_NAME}
@@ -35,10 +35,10 @@ export async function Header() {
                 className="h-9 w-9 object-contain"
               />
             ) : (
-              <span className="font-display whitespace-nowrap text-xl font-bold tracking-tight text-primary">
+              <span className="font-display whitespace-nowrap text-2xl font-bold tracking-tight text-primary">
                 {settings?.siteName || BRAND_NAME}
                 {edition?.year ? (
-                  <span className="text-accent">’{String(edition.year).slice(-2)}</span>
+                  <span>’{String(edition.year).slice(-2)}</span>
                 ) : null}
               </span>
             )}

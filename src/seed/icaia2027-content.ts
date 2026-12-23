@@ -291,59 +291,98 @@ export const committees: { type: 'honorary' | 'steering' | 'organization' | 'sci
   },
 ]
 
-export const partners: {
+export type Partner = {
   name: string
+  /** Name used by the first import (15 Dec 2026), when the official logo spells it differently. */
+  previousName?: string
   partnerType: 'organization' | 'research-unit' | 'laboratory'
   description: { fr: string; en: string }
-}[] = [
+  /** File in src/seed/assets/partners, as published on the Sciencesconf "Partenaires" page. */
+  logo: string
+  website?: string
+}
+
+/**
+ * Names follow the official logos. Labs were matched to their institutions on 23 Dec 2026:
+ * - ASE Lab: logo reads "Ibn Tofail University – Ensak"; "Ingénierie des Systèmes Avancés" at cars.uit.ac.ma
+ * - LaRTID: ensa-marrakech.uca.ma/lartid
+ * - PSSIILab: the EST Safi lab "Process, Signaux, Systèmes Industriels, Informatique" (ests.uca.ma)
+ */
+export const partners: Partner[] = [
   {
     name: 'AI2S – UCA-HEEC',
     partnerType: 'research-unit',
     description: { fr: 'Intelligence Artificielle et Systèmes Intelligents', en: 'Artificial Intelligence and Intelligent Systems' },
+    logo: 'ai2s.png',
   },
   {
     name: 'UMDIO – UCA-HEEC',
     partnerType: 'research-unit',
-    description: { fr: 'Unité Mixte de Digitalisation et Innovations Organisationnelles', en: 'Joint Unit for Digitalization and Organizational Innovation' },
+    description: { fr: 'Unité Mixte Digitalisation et Innovations Organisationnelles', en: 'Joint Unit for Digitalization and Organizational Innovation' },
+    logo: 'umdio.png',
   },
   {
     name: 'LABTIN',
     partnerType: 'laboratory',
     description: { fr: 'Laboratoire Technologies et Innovations Numériques – HEEC Marrakech', en: 'Digital Technologies and Innovation Laboratory – HEEC Marrakech' },
+    logo: 'labtin.png',
   },
   {
-    name: 'PSSILab',
+    name: 'PSSIILab',
+    previousName: 'PSSILab',
     partnerType: 'laboratory',
-    description: { fr: 'Laboratoire des Processus, Signaux et Systèmes Industriels et Informatique', en: 'Processes, Signals, Industrial Systems and Computing Laboratory' },
+    description: {
+      fr: 'Laboratoire des Processus, Signaux, Systèmes Industriels, Informatique – EST Safi, Université Cadi Ayyad',
+      en: 'Processes, Signals, Industrial Systems and Computer Science Laboratory – EST Safi, Cadi Ayyad University',
+    },
+    logo: 'pssiilab.png',
+    website: 'https://www.ests.uca.ma/?page_id=3387',
   },
   {
     name: 'ASE Lab – ENSA Kénitra',
     partnerType: 'laboratory',
-    description: { fr: 'Université Ibn Tofaïl', en: 'Ibn Tofail University' },
+    description: {
+      fr: 'Laboratoire d’Ingénierie des Systèmes Avancés – Université Ibn Tofaïl',
+      en: 'Advanced Systems Engineering Laboratory – Ibn Tofail University',
+    },
+    logo: 'aselab.png',
   },
   {
-    name: 'LAB SIM',
+    name: 'LABSIM',
+    previousName: 'LAB SIM',
     partnerType: 'laboratory',
-    description: { fr: 'Laboratoire Stratégie et Innovation Managériales – HEEC Marrakech', en: 'Strategy and Managerial Innovation Laboratory – HEEC Marrakech' },
+    description: { fr: 'Laboratoire Stratégies et Innovations Managériales – HEEC Marrakech', en: 'Managerial Strategies and Innovations Laboratory – HEEC Marrakech' },
+    logo: 'labsim.png',
   },
   {
-    name: 'LARTID',
+    name: 'LaRTID',
+    previousName: 'LARTID',
     partnerType: 'laboratory',
-    description: { fr: 'Laboratoire de Recherche en Technologies Intelligentes et Durables', en: 'Research Laboratory in Intelligent and Sustainable Technologies' },
+    description: {
+      fr: 'Laboratoire de Recherche en Technologies Intelligentes et Durables – ENSA Marrakech',
+      en: 'Research Laboratory in Intelligent and Sustainable Technologies – ENSA Marrakech',
+    },
+    logo: 'lartid.png',
+    website: 'https://ensa-marrakech.uca.ma/lartid/',
   },
   {
     name: 'DRSC',
     partnerType: 'organization',
     description: { fr: 'Direction de la Recherche Scientifique et de la Coopération', en: 'Directorate of Scientific Research and Cooperation' },
+    logo: 'drsc.png',
   },
   {
     name: 'ENSA Marrakech',
     partnerType: 'organization',
-    description: { fr: 'École Nationale des Sciences Appliquées de Marrakech', en: 'National School of Applied Sciences, Marrakech' },
+    description: { fr: 'École Nationale des Sciences Appliquées – Université Cadi Ayyad', en: 'National School of Applied Sciences – Cadi Ayyad University' },
+    logo: 'ensa-marrakech.png',
+    website: 'https://ensa-marrakech.uca.ma/',
   },
   {
     name: 'Faculté des Sciences Semlalia – Marrakech',
     partnerType: 'organization',
     description: { fr: 'Université Cadi Ayyad', en: 'Cadi Ayyad University' },
+    logo: 'fssm.png',
+    website: 'https://www.uca.ma/fssm',
   },
 ]

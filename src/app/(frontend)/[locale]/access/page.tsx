@@ -33,14 +33,14 @@ export default async function AccessPage({ params }: { params: Promise<{ locale:
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
 
-      <section className="container py-16 md:py-24">
-        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">
+      <section className="container section-pad">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <Reveal>
             <Card className="h-full">
               <CardContent className="space-y-6 p-8">
                 <div>
-                  <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-accent" />
+                  <h2 className="flex items-center gap-2 text-base text-muted-foreground">
+                    <MapPin className="h-4 w-4 text-primary" />
                     {t('venue')}
                   </h2>
                   <p className="font-display mt-2 text-2xl font-bold">
@@ -49,7 +49,7 @@ export default async function AccessPage({ params }: { params: Promise<{ locale:
                 </div>
                 {edition?.venueAddress && (
                   <div>
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h3 className="text-base text-muted-foreground">
                       {t('address')}
                     </h3>
                     <p className="mt-2 whitespace-pre-line">{edition.venueAddress}</p>

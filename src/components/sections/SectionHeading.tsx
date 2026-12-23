@@ -1,41 +1,45 @@
 import type { ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
+
 interface SectionHeadingProps {
-  /** Small uppercase label above the title */
-  eyebrow?: string
   title: string
   subtitle?: string
-  /** Centered (default) or left-aligned */
-  align?: 'center' | 'left'
+  /** On a full-bleed colour field: white text in both themes */
+  inverse?: boolean
+  /** Shown at the end of the row on wide screens, e.g. a "view all" link */
   children?: ReactNode
 }
 
-/** Uniform section header: eyebrow + display title + gold divider + optional subtitle. */
+/** Uniform section header: display title, optional subtitle and action. */
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
-  align = 'center',
+  inverse = false,
   children,
 }: SectionHeadingProps) {
-  const centered = align === 'center'
   return (
-    <div className={centered ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'}>
-      {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
-      )}
-      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem]">
-        {title}
-      </h2>
-      <div
-        className={`mt-4 h-1 w-16 rounded-full bg-accent ${centered ? 'mx-auto' : ''}`}
-        aria-hidden
-      />
-      {subtitle && (
-        <p className="mt-5 text-base leading-7 text-pretty text-muted-foreground sm:text-lg">
-          {subtitle}
-        </p>
-      )}
+    <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <div className="max-w-3xl">
+        <h2
+          className={cn(
+            'font-display text-3xl leading-[1.08] font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl',
+            inverse && 'text-white',
+          )}
+        >
+          {title}
+        </h2>
+        {subtitle && (
+          <p
+            className={cn(
+              'mt-4 text-lg leading-7 text-pretty',
+              inverse ? 'text-white/85' : 'text-muted-foreground',
+            )}
+          >
+            {subtitle}
+          </p>
+        )}
+      </div>
       {children}
     </div>
   )

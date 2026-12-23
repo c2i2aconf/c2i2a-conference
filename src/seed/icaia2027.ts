@@ -1,7 +1,6 @@
 import type { Payload, PayloadRequest } from 'payload'
 
 import { withPayloadTransaction } from '../lib/payload-transaction'
-import type { Edition } from '../payload-types'
 import {
   centralQuestion,
   committees,
@@ -10,6 +9,8 @@ import {
   partners,
   trackTopics,
 } from './icaia2027-content'
+import { conferenceDescription } from './icaia2027-description'
+import { attachPartnerLogos } from './icaia2027-partner-logos'
 
 // Calendar, themes, organizers and contacts come from the current ICAIA'27 Sciencesconf site.
 // Since the public workflow still needs verification, the argumentaire remains the bootstrap
@@ -181,40 +182,6 @@ const registrationFees = [
   },
 ] as const
 
-function richText(paragraph: string): NonNullable<Edition['description']> {
-  return {
-    root: {
-      type: 'root',
-      children: [
-        {
-          type: 'paragraph',
-          version: 1,
-          children: [
-            {
-              type: 'text',
-              version: 1,
-              detail: 0,
-              format: 0,
-              mode: 'normal',
-              style: '',
-              text: paragraph,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          textFormat: 0,
-          textStyle: '',
-        },
-      ],
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      version: 1,
-    },
-  }
-}
-
 export type ICAIA2027SeedResult = {
   editionId: number
   editionCreated: boolean
@@ -267,9 +234,7 @@ export async function importICAIA2027(
     contactEmail: 'icaia@eheec.ac.ma',
     contactPhone: '+212 661 34 25 82',
     registrationContactEmail: 'icaia27@eheec.ac.ma',
-    description: richText(
-      'La troisième édition d’ICAIA, organisée par HEEC Marrakech en collaboration avec l’Université Cadi Ayyad, l’ENSA Kénitra et l’EST Kénitra, est consacrée à la construction d’un écosystème numérique augmenté, innovant, sûr et durable. Son sous-thème porte sur l’harmonisation des technologies intelligentes dans un monde convergent.',
-    ),
+    description: conferenceDescription.fr,
     externalSubmissionUrl: null,
     submissionInstructions: onSiteIntake.submissionInstructions.fr,
     externalRegistrationUrl: null,
@@ -328,9 +293,7 @@ export async function importICAIA2027(
         id: row.id,
         text: objectives[index]?.en ?? row.text,
       })),
-      description: richText(
-        'HEEC Marrakech, in collaboration with Cadi Ayyad University, ENSA Kenitra and EST Kenitra, is organizing the third edition of ICAIA. The conference explores how intelligent technologies can work together in a secure, inclusive and sustainable digital ecosystem.',
-      ),
+      description: conferenceDescription.en,
     },
   })
 
@@ -593,6 +556,7 @@ export async function importICAIA2027(
         partnerType: partner.partnerType,
         partnerScope: 'national',
         description: partner.description.fr,
+        website: partner.website,
       },
     })
     await payload.update({
@@ -604,6 +568,7 @@ export async function importICAIA2027(
     })
     partnersCreated++
   }
+  await attachPartnerLogos(payload, req, edition.id)
 
   return {
     editionId: edition.id,

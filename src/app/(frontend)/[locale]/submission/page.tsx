@@ -60,7 +60,7 @@ export default async function SubmissionPage({
     <>
       <PageHero title={t('title')} subtitle={t('cfp')} />
 
-      <section className="container py-16 md:py-24">
+      <section className="container section-pad">
         {!submissionsOpen && edition?.externalSubmissionUrl ? (
           <Card className="mx-auto max-w-xl text-center">
             <CardHeader>
@@ -88,7 +88,7 @@ export default async function SubmissionPage({
         ) : user ? (
           <div className="space-y-10">
             <div className="mx-auto max-w-xl text-center">
-              <p className="mb-5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="mb-5 text-base text-muted-foreground">
                 {t('deadline')}
               </p>
               <Countdown target={edition!.submissionDeadline!} tone="card" />
