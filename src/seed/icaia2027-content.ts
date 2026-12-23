@@ -19,9 +19,9 @@
  * Sciencesconf stays only as a backup, so no public page links out to it.
  */
 export const onSiteIntake = {
-  // Deadlines are end of day in Marrakech (UTC+1).
-  abstractDeadline: '2027-02-01T22:59:00.000Z',
-  fullPaperDeadline: '2027-03-15T22:59:00.000Z',
+  // Deadlines are end of day in Marrakech (UTC+0 since 20 September 2026).
+  abstractDeadline: '2027-02-01T23:59:00.000Z',
+  fullPaperDeadline: '2027-03-15T23:59:00.000Z',
   submissionInstructions: {
     fr: 'Les contributions se déposent directement sur ce site, en deux étapes : un résumé étendu (date limite le 1er février 2027), puis, après acceptation, l’article complet (date limite le 15 mars 2027). Créez votre espace auteur avec votre adresse e-mail pour déposer et suivre vos soumissions. Pour toute question : icaia@eheec.ac.ma.',
     en: 'Contributions are submitted directly on this site in two stages: an extended abstract (deadline 1 February 2027), then, once accepted, the full paper (deadline 15 March 2027). Create your author space with your email address to submit and track your papers. Questions: icaia@eheec.ac.ma.',

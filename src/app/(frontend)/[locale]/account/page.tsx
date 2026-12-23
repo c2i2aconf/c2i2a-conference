@@ -15,6 +15,7 @@ import { WorkflowUploadForm } from '@/components/sections/WorkflowUploadForm'
 import { isRevisionRoundOpen } from '@/lib/workflow-policy'
 import { isPortalRole } from '@/lib/workflow-policy'
 import { getConferenceDetails, getLiveEdition } from '@/lib/queries'
+import { formatDeadline } from '@/lib/dates'
 import { relationshipID } from '@/lib/workflow-boundary'
 import { PaymentProofForm } from '@/components/sections/PaymentProofForm'
 import { RegistrationForm } from '@/components/sections/RegistrationForm'
@@ -361,14 +362,7 @@ export default async function AccountPage({
                                 {typeof sub.edition === 'object' && sub.edition?.fullPaperDeadline ? (
                                   <p className="mb-3 font-medium">
                                     {tSub('fullPaperDeadline', {
-                                      deadline: new Intl.DateTimeFormat(
-                                        locale === 'fr' ? 'fr-FR' : 'en-GB',
-                                        {
-                                          dateStyle: 'long',
-                                          timeStyle: 'short',
-                                          timeZone: 'Europe/Paris',
-                                        },
-                                      ).format(new Date(sub.edition.fullPaperDeadline)),
+                                      deadline: formatDeadline(sub.edition.fullPaperDeadline, locale),
                                     })}
                                   </p>
                                 ) : null}
@@ -413,14 +407,7 @@ export default async function AccountPage({
                             {round.deadline ? (
                               <p className="mt-2 font-medium">
                                 {tSub('revisionDeadline', {
-                                  deadline: new Intl.DateTimeFormat(
-                                    locale === 'fr' ? 'fr-FR' : 'en-GB',
-                                    {
-                                      dateStyle: 'long',
-                                      timeStyle: 'short',
-                                      timeZone: 'Europe/Paris',
-                                    },
-                                  ).format(new Date(round.deadline)),
+                                  deadline: formatDeadline(round.deadline, locale),
                                 })}
                               </p>
                             ) : null}

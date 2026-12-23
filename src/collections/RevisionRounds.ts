@@ -2,6 +2,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { canReadRevisionRounds, isAdminOrEditor } from '@/access'
 import { revisionRequestEmail } from '@/emails/templates'
+import { deliverEmailAfterResponse } from '@/lib/email-delivery'
 import { enqueueEmail } from '@/lib/email-outbox'
 import { getServerURL } from '@/lib/server-url'
 import {
@@ -182,6 +183,7 @@ export const RevisionRounds: CollectionConfig = {
               }),
             },
           })
+          deliverEmailAfterResponse(req.payload, `revision-request:${doc.id}`)
         return doc
       },
     ],

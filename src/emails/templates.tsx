@@ -13,6 +13,8 @@ import {
 } from '@react-email/components'
 import * as React from 'react'
 
+import { formatDeadline } from '@/lib/dates'
+
 type Locale = 'fr' | 'en'
 
 function EmailLayout({
@@ -229,13 +231,7 @@ export async function revisionRequestEmail({
   reviewReports?: Array<string | null | undefined>
 }) {
   const fr = locale === 'fr'
-  const formattedDeadline = deadline
-    ? new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', {
-        dateStyle: 'long',
-        timeStyle: 'short',
-        timeZone: 'Europe/Paris',
-      }).format(new Date(deadline))
-    : null
+  const formattedDeadline = deadline ? formatDeadline(deadline, locale) : null
   return render(
     <EmailLayout
       preview={fr ? 'Une révision de votre soumission est demandée' : 'A revision is requested'}
@@ -295,13 +291,7 @@ export async function abstractAcceptedEmail({
   title: string
 }) {
   const fr = locale === 'fr'
-  const formattedDeadline = deadline
-    ? new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', {
-        dateStyle: 'long',
-        timeStyle: 'short',
-        timeZone: 'Europe/Paris',
-      }).format(new Date(deadline))
-    : null
+  const formattedDeadline = deadline ? formatDeadline(deadline, locale) : null
   return render(
     <EmailLayout
       preview={fr ? 'Votre résumé étendu est accepté' : 'Your extended abstract is accepted'}

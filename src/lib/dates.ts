@@ -22,6 +22,21 @@ export function formatDate(
 /** Time zone of the conference venue (HEEC Marrakech). */
 export const CONFERENCE_TIME_ZONE = 'Africa/Casablanca'
 
+/**
+ * A deadline as an exact time in Morocco, labelled so authors abroad can convert it.
+ * Morocco has been on UTC+0 all year since 20 September 2026 (Bulletin Officiel no. 7521,
+ * tz database 2026c). Formatting in UTC gives the right time even where the runtime's
+ * time zone data still has the former UTC+1.
+ */
+export function formatDeadline(value: string, locale: 'fr' | 'en'): string {
+  const formatted = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(value))
+  return `${formatted} ${locale === 'fr' ? '(heure du Maroc, GMT)' : '(Morocco time, GMT)'}`
+}
+
 /** Offset of `timeZone` from UTC at `instant`, in milliseconds (local minus UTC). */
 function timeZoneOffsetMs(instant: number, timeZone: string): number {
   const parts = Object.fromEntries(
