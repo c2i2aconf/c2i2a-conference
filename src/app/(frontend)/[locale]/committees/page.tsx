@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { UsersRound } from 'lucide-react'
 
 import { getLiveEdition, getCommittees } from '@/lib/queries'
-import { Card, CardContent } from '@/components/ui/card'
 import { PageHero } from '@/components/sections/PageHero'
 
 // CMS edits revalidate on demand (collection hooks); hourly ISR is the fallback
@@ -42,50 +41,35 @@ export default async function CommitteesPage({
   return (
     <>
       <PageHero title={tPage('title')} subtitle={tPage('subtitle')} />
-      <div className="container section-pad mx-auto max-w-6xl">
+      <div className="container section-pad">
         {!edition || committees.length === 0 ? (
           <div className="academic-card mx-auto max-w-2xl p-10 text-center">
             <UsersRound className="mx-auto h-10 w-10 text-primary/50" />
             <p className="mt-4 text-muted-foreground">{tPage('empty')}</p>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-2">
-            {committees.map((committee, committeeIndex) => (
+          <div className="space-y-20">
+            {committees.map((committee) => (
               <section
                 key={committee.id}
-                className={committee.type === 'scientific' ? 'lg:col-span-2' : ''}
+                className="grid gap-x-14 gap-y-8 lg:grid-cols-[18rem_minmax(0,1fr)]"
               >
-                <Card className="academic-card h-full overflow-hidden py-0">
-                  <header className="flex items-center gap-4 border-b bg-primary/[0.04] p-6">
-                    <span className="font-display text-3xl font-bold text-accent">
-                      {String(committeeIndex + 1).padStart(2, '0')}
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                        {tPage('committeeLabel')}
+                <h2 className="font-display text-3xl leading-tight font-bold tracking-tight text-balance text-primary lg:sticky lg:top-28 lg:self-start">
+                  {committeeLabels[committee.type]}
+                </h2>
+                <ul className="grid gap-x-10 border-t sm:grid-cols-2">
+                  {committee.members?.map((member, i) => (
+                    <li key={member.id || i} className="border-b py-5">
+                      <p className="font-display text-lg leading-snug font-semibold">
+                        {member.name}
                       </p>
-                      <h2 className="mt-1 text-2xl font-bold text-primary">
-                        {committeeLabels[committee.type]}
-                      </h2>
-                    </div>
-                  </header>
-                  <CardContent className="grid gap-x-8 gap-y-0 p-6 md:grid-cols-2">
-                    {committee.members?.map((member, i) => (
-                      <div
-                        key={member.id || i}
-                        className="border-b py-4 last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0"
-                      >
-                        <p className="font-semibold leading-snug">{member.name}</p>
-                        {member.role && (
-                          <p className="text-primary text-sm font-medium">{member.role}</p>
-                        )}
-                        {member.affiliation && (
-                          <p className="text-muted-foreground text-sm">{member.affiliation}</p>
-                        )}
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
+                      {member.role && <p className="mt-0.5 font-medium text-primary">{member.role}</p>}
+                      {member.affiliation && (
+                        <p className="mt-0.5 text-muted-foreground">{member.affiliation}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </section>
             ))}
           </div>

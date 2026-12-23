@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { BRAND_NAME } from '@/lib/brand'
+import { BRAND_NAME, editionBrand } from '@/lib/brand'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { Mail, MapPin, Phone } from 'lucide-react'
 
@@ -28,6 +28,8 @@ export async function Footer() {
     { href: '/program', label: tNav('program') },
     { href: '/dates', label: tNav('dates') },
     { href: '/speakers', label: tNav('speakers') },
+    { href: '/committees', label: tNav('committees') },
+    { href: '/sponsors', label: tNav('sponsors') },
     { href: '/archive', label: tNav('archive') },
     ...customPages.map((page) => ({ href: `/p/${page.slug}`, label: page.title })),
   ]
@@ -48,19 +50,16 @@ export async function Footer() {
     .join(' + ')
 
   return (
-    <footer className="w-full border-t bg-[oklch(0.16_0.04_264)] text-white/70">
-      {/* Gold accent line */}
-      <div className="h-1 w-full bg-gradient-to-r from-primary via-accent to-primary" aria-hidden />
-
-      <div className="container grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.15fr] lg:py-16">
+    <footer className="w-full overflow-hidden bg-night text-white/80">
+      <div className="container grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.15fr] lg:pt-24 lg:pb-16">
         <div>
-          <p className="font-display text-2xl font-bold text-white">
-            {siteSettings?.siteName || BRAND_NAME}
-            {edition?.year ? <span className="text-accent">’{String(edition.year).slice(-2)}</span> : null}
-          </p>
-          {siteSettings?.siteTagline && <p className="mt-3 text-sm">{siteSettings.siteTagline}</p>}
+          {siteSettings?.siteTagline && (
+            <p className="font-display text-xl leading-snug font-medium text-balance text-white">
+              {siteSettings.siteTagline}
+            </p>
+          )}
           {siteSettings?.organizationName ? (
-            <p className="mt-3 text-sm">
+            <p className="mt-3 text-[0.9375rem]">
               {t('organizedBy')}{' '}
               <strong className="text-white">
                 {organizerNames || siteSettings.organizationName}
@@ -86,10 +85,10 @@ export async function Footer() {
         </div>
 
         <nav aria-label={t('quickLinks')}>
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-lg font-semibold text-white">
             {t('quickLinks')}
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="space-y-3 text-[0.9375rem]">
             {exploreLinks.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className="transition-colors hover:text-accent">
@@ -101,10 +100,10 @@ export async function Footer() {
         </nav>
 
         <nav aria-label={t('information')}>
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-lg font-semibold text-white">
             {t('information')}
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="space-y-3 text-[0.9375rem]">
             {attendLinks.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className="transition-colors hover:text-accent">
@@ -116,10 +115,10 @@ export async function Footer() {
         </nav>
 
         <div>
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-lg font-semibold text-white">
             {t('contact')}
           </h3>
-          <ul className="space-y-2.5 text-sm">
+          <ul className="space-y-3 text-[0.9375rem]">
             {contactEmail ? (
               <li>
                 <a
@@ -158,8 +157,14 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-6 text-center text-xs">
-        <p>
+      <p
+        aria-hidden
+        className="font-display -mb-[0.24em] text-center text-[23vw] leading-none font-bold tracking-tighter text-field select-none"
+      >
+        {editionBrand(siteSettings?.siteName, edition?.year)}
+      </p>
+      <div className="relative bg-night py-6 text-sm">
+        <p className="container">
           &copy; {new Date().getFullYear()}{' '}
           {siteSettings?.copyrightText || siteSettings?.siteName || BRAND_NAME}. {t('rights')}.
         </p>

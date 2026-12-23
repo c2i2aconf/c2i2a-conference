@@ -61,6 +61,7 @@
     "aboutTitle": "About the conference",
     "aboutCta": "Full description",
     "keyDatesTitle": "Key dates",
+    "daysLeft": "{count, plural, one {day} other {days}}",
     "keyDatesSubtitle": "The deadlines to remember for this edition",
     "speakersTitle": "Speakers",
     "speakersSubtitle": "The experts shaping this edition",
@@ -306,6 +307,7 @@
   "about": {
     "title": "Conference description",
     "empty": "The description of this edition will be published soon.",
+    "contents": "On this page",
     "poster": "Official poster"
   },
   "access": {

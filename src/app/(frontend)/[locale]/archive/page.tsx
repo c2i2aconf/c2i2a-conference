@@ -47,7 +47,7 @@ export default async function ArchiveIndexPage({
                 href={`/archive/${edition.year}`}
                 className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
               >
-                <Card className="academic-card h-full overflow-hidden py-0 transition-all group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-xl sm:grid sm:grid-cols-[180px_1fr]">
+                <Card className="academic-card h-full overflow-hidden py-0 transition-all group-hover:-translate-y-1 group-hover:border-primary/40 sm:grid sm:grid-cols-[180px_1fr]">
                   {edition.posterImage &&
                   typeof edition.posterImage === 'object' &&
                   edition.posterImage.url ? (
@@ -70,7 +70,7 @@ export default async function ArchiveIndexPage({
                   <div className="flex flex-col">
                     <CardHeader className="pb-3">
                       <div className="mb-2 flex items-center justify-between">
-                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                        <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
                           {t('editionLabel', { year: edition.year })}
                         </span>
                       </div>
@@ -87,7 +87,7 @@ export default async function ArchiveIndexPage({
                       <div className="space-y-2 text-sm text-muted-foreground">
                         {edition.startDate && (
                           <p className="flex items-center gap-2">
-                            <CalendarDays className="h-4 w-4 text-accent" />
+                            <CalendarDays className="h-4 w-4 text-primary" />
                             {formatDate(edition.startDate, locale, {
                               day: 'numeric',
                               month: 'long',
@@ -97,7 +97,7 @@ export default async function ArchiveIndexPage({
                         )}
                         {edition.venue && (
                           <p className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-accent" />
+                            <MapPin className="h-4 w-4 text-primary" />
                             {edition.venue}
                           </p>
                         )}

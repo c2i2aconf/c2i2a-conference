@@ -4,12 +4,17 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * C2I2A Design Tokens
- * HEEC Marrakech brand: deep royal blue + warm Moroccan gold
+ * ICAIA Design Tokens
+ * HEEC royal blue leads, Marrakech ochre supports, gold is the sharp accent.
  * Adjust these variables to re-skin the whole site.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
+
+  /* Full-bleed colour fields: the same in light and dark mode */
+  --field: oklch(0.39 0.19 266);
+  --night: oklch(0.2 0.09 268);
+  --ochre: oklch(0.56 0.15 38);
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0.02 264);
@@ -19,17 +24,17 @@
   --popover-foreground: oklch(0.145 0.02 264);
 
   /* HEEC deep royal blue */
-  --primary: oklch(0.42 0.14 264);
+  --primary: oklch(0.43 0.2 265);
   --primary-foreground: oklch(0.98 0.005 264);
 
   /* Moroccan gold accent */
-  --accent: oklch(0.75 0.14 85);
+  --accent: oklch(0.83 0.155 85);
   --accent-foreground: oklch(0.24 0.06 264);
 
   --secondary: oklch(0.96 0.01 264);
   --secondary-foreground: oklch(0.28 0.05 264);
   --muted: oklch(0.96 0.01 264);
-  --muted-foreground: oklch(0.52 0.03 264);
+  --muted-foreground: oklch(0.46 0.03 264);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.98 0.005 264);
   --border: oklch(0.91 0.01 264);
@@ -53,27 +58,27 @@
 }
 
 .dark {
-  --background: oklch(0.13 0.02 264);
+  --background: oklch(0.15 0.045 268);
   --foreground: oklch(0.96 0.01 264);
-  --card: oklch(0.17 0.02 264);
+  --card: oklch(0.2 0.055 268);
   --card-foreground: oklch(0.96 0.01 264);
-  --popover: oklch(0.17 0.02 264);
+  --popover: oklch(0.2 0.055 268);
   --popover-foreground: oklch(0.96 0.01 264);
 
-  --primary: oklch(0.62 0.14 264);
-  --primary-foreground: oklch(0.13 0.02 264);
+  --primary: oklch(0.74 0.13 268);
+  --primary-foreground: oklch(0.15 0.045 268);
 
-  --accent: oklch(0.75 0.14 85);
-  --accent-foreground: oklch(0.13 0.02 264);
+  --accent: oklch(0.83 0.155 85);
+  --accent-foreground: oklch(0.24 0.06 264);
 
-  --secondary: oklch(0.22 0.02 264);
+  --secondary: oklch(0.26 0.06 268);
   --secondary-foreground: oklch(0.96 0.01 264);
-  --muted: oklch(0.22 0.02 264);
-  --muted-foreground: oklch(0.68 0.02 264);
+  --muted: oklch(0.24 0.055 268);
+  --muted-foreground: oklch(0.78 0.03 268);
   --destructive: oklch(0.62 0.2 27);
   --destructive-foreground: oklch(0.98 0.005 264);
-  --border: oklch(0.26 0.02 264);
-  --input: oklch(0.26 0.02 264);
+  --border: oklch(0.34 0.06 268);
+  --input: oklch(0.38 0.06 268);
   --ring: oklch(0.62 0.14 264);
 
   --chart-1: oklch(0.62 0.14 264);
@@ -133,8 +138,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --color-field: var(--field);
+  --color-night: var(--night);
+  --color-ochre: var(--ochre);
+
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-funnel-sans), sans-serif;
 }
 
 @layer base {
@@ -157,41 +166,28 @@
   }
 }
 
-/*
- * C2I2A custom utilities
- * Clean, institutional look — gradients & light, no pattern motifs.
- */
-
-/** Gold gradient display text (used for the year / accents in heroes) */
-@utility text-gold-gradient {
-  background-image: linear-gradient(
-    120deg,
-    oklch(0.82 0.13 88),
-    oklch(0.7 0.15 80) 55%,
-    oklch(0.86 0.11 95)
+/** Dusk over the Atlas: HEEC blue falling into Marrakech ochre. Backdrop of every hero. */
+@utility bg-dusk {
+  background: linear-gradient(
+    180deg in oklab,
+    oklch(0.33 0.18 266),
+    oklch(0.42 0.19 267) 34%,
+    oklch(0.53 0.12 340) 50%,
+    oklch(0.68 0.16 40) 62%,
+    oklch(0.8 0.13 72) 74%
   );
-  background-clip: text;
-  color: transparent;
 }
 
-/** Deep royal-blue hero backdrop when no banner photo is set */
-@utility bg-hero-fallback {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, oklch(0.55 0.16 264 / 0.55), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 85% 110%, oklch(0.75 0.14 85 / 0.18), transparent 70%),
-    linear-gradient(180deg, oklch(0.24 0.09 264), oklch(0.16 0.05 264));
-}
-
-/** Very subtle dot texture for dark bands (texture, not a motif) */
-@utility bg-dots {
-  background-image: radial-gradient(oklch(1 0 0 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/** Dark band used for full-bleed sections (countdown, CTA strips) */
-@utility bg-band {
-  background: linear-gradient(180deg, oklch(0.2 0.07 264), oklch(0.15 0.04 264));
-  color: oklch(0.96 0.01 264);
+/** The same dusk for page headers, measured from the bottom so titles always sit on blue. */
+@utility bg-dusk-band {
+  background: linear-gradient(
+    180deg in oklab,
+    oklch(0.33 0.18 266),
+    oklch(0.4 0.19 267) calc(100% - 15rem),
+    oklch(0.53 0.12 340) calc(100% - 11.5rem),
+    oklch(0.68 0.16 40) calc(100% - 9rem),
+    oklch(0.8 0.13 72) calc(100% - 6.5rem)
+  );
 }
 
 /** Responsive centered container — Tailwind v4 no longer provides this by default */
@@ -214,64 +210,204 @@
   }
 }
 
-/* Basic rich-text (Lexical) rendering — no typography plugin dependency */
+/* Rich-text (Lexical) rendering — no typography plugin dependency */
 .rich-text {
   line-height: 1.75;
+  color: color-mix(in oklab, var(--foreground) 88%, transparent);
+  font-size: 1.125rem;
+  overflow-wrap: break-word;
+}
+.rich-text > :first-child > :first-child,
+.rich-text > :first-child {
+  margin-top: 0;
+}
+/* Opening paragraph reads as a lead */
+.rich-text p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.75rem);
+  line-height: 1.4;
   color: var(--foreground);
-  font-size: 1.0625rem;
+  text-wrap: pretty;
 }
 .rich-text h1,
 .rich-text h2,
 .rich-text h3,
 .rich-text h4 {
   font-family: var(--font-display);
-  font-weight: 700;
-  margin-top: 1.75em;
-  margin-bottom: 0.5em;
-  line-height: 1.25;
+  font-weight: 600;
+  color: var(--foreground);
+  line-height: 1.2;
+  text-wrap: balance;
+  scroll-margin-top: 6rem;
 }
+.rich-text h1,
 .rich-text h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem);
+  letter-spacing: -0.015em;
+  margin: 2em 0 0.6em;
 }
 .rich-text h3 {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  color: var(--primary);
+  margin: 1.8em 0 0.45em;
+}
+.rich-text h4 {
+  font-size: 1.125rem;
+  margin: 1.5em 0 0.4em;
 }
 .rich-text p {
-  margin-bottom: 1em;
+  margin-bottom: 1.1em;
 }
 .rich-text ul,
 .rich-text ol {
-  margin: 0 0 1em 1.25em;
-  list-style: revert;
+  margin: 0 0 1.5em;
+}
+.rich-text ul {
+  list-style: none;
+}
+.rich-text ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.rich-text li {
+  margin-bottom: 0.6em;
+}
+.rich-text ul > li {
+  position: relative;
+  padding-left: 1.75em;
+}
+.rich-text ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.2em;
+  top: 0.62em;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rich-text ol > li::marker {
+  color: var(--primary);
+  font-weight: 600;
 }
 .rich-text a {
   color: var(--primary);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 .rich-text blockquote {
-  border-left: 3px solid var(--accent);
-  padding-left: 1em;
-  margin: 1em 0;
-  font-style: italic;
-  color: var(--muted-foreground);
+  background: var(--field);
+  color: white;
+  border-radius: 1.25rem;
+  padding: 1.25em 1.5em;
+  margin: 1.75em 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.45;
 }
 
 @utility section-pad {
   padding-block: 4.5rem;
 
   @media (width >= 768px) {
-    padding-block: 6.5rem;
+    padding-block: 7rem;
   }
 }
 
 @utility academic-card {
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 2px oklch(0.2 0.04 264 / 0.04),
-    0 12px 32px oklch(0.2 0.04 264 / 0.04);
+  border-radius: 1.25rem;
+  box-shadow: none;
+}
+
+/*
+ * Header over a dusk hero: transparent with white controls until the page scrolls.
+ * Pages without a hero ([data-hero]) keep the solid header.
+ */
+[data-hero] {
+  margin-top: calc(-4.5rem - 1px);
+}
+body:has([data-hero]) header[data-top='true'] {
+  --foreground: white;
+  --primary: white;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  color: white;
+}
+
+/* Hero entrance: the wordmark comes up behind the range while the terrain grows */
+@keyframes hero-rise {
+  from {
+    transform: translateY(38%);
+    opacity: 0;
+  }
+}
+@keyframes hero-in {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+.hero-rise {
+  animation: hero-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-in {
+  animation: hero-in 0.9s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scroll-driven effects. Without support, content is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(36px);
+      }
+    }
+    .reveal {
+      --shift: calc(var(--reveal-delay, 0) * 240px);
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry var(--shift) entry calc(220px + var(--shift));
+    }
+
+    /* The wordmark sets behind the Atlas as the page scrolls */
+    @keyframes hero-set {
+      to {
+        transform: translateY(45%);
+      }
+    }
+    .hero-set {
+      animation: hero-set linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    /* The central question lights up as it is read */
+    @keyframes read {
+      from {
+        background-position: 100% 0;
+      }
+      to {
+        background-position: 0 0;
+      }
+    }
+    .read-along {
+      background: linear-gradient(
+          100deg,
+          var(--foreground) 45%,
+          color-mix(in oklab, var(--foreground) 32%, transparent) 55%
+        )
+        100% 0 / 220% 100% no-repeat;
+      background-clip: text;
+      color: transparent;
+      animation: read linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 52%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

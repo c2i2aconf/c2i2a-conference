@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Metadata } from 'next'
-import { CheckCircle2, ExternalLink, LockKeyhole, Ticket } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ExternalLink, LockKeyhole, Ticket } from 'lucide-react'
 
 import { RegistrationForm } from '@/components/sections/RegistrationForm'
 import { PageHero } from '@/components/sections/PageHero'
@@ -42,12 +42,12 @@ export default async function RegistrationPage({
       <PageHero title={t('title')} subtitle={t('subtitle')} />
       <section className="container section-pad">
         {externalRegistrationUrl ? (
-          <div className="academic-card mx-auto mb-12 flex max-w-4xl flex-col items-start gap-5 border-l-4 border-l-primary p-6 sm:flex-row sm:items-center">
+          <div className="academic-card mb-16 flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Ticket className="h-5 w-5" />
             </span>
             <div className="flex-1">
-              <h2 className="text-xl font-bold">{t('externalTitle')}</h2>
+              <h2 className="font-display text-2xl font-semibold">{t('externalTitle')}</h2>
               {edition?.registrationInstructions && (
                 <p className="mt-1 whitespace-pre-line text-muted-foreground">
                   {edition.registrationInstructions}
@@ -70,12 +70,12 @@ export default async function RegistrationPage({
             </div>
           </div>
         ) : !edition?.registrationEnabled ? (
-          <div className="academic-card mx-auto mb-12 flex max-w-4xl flex-col items-start gap-5 border-l-4 border-l-accent p-6 sm:flex-row sm:items-center">
+          <div className="academic-card mb-16 flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-foreground dark:text-accent">
               <LockKeyhole className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-xl font-bold">{t('notOpenTitle')}</h2>
+              <h2 className="font-display text-2xl font-semibold">{t('notOpenTitle')}</h2>
               <p className="mt-1 text-muted-foreground">{t('notOpen')}</p>
               {edition?.registrationContactEmail && (
                 <p className="mt-2 text-sm">
@@ -89,22 +89,17 @@ export default async function RegistrationPage({
           </div>
         ) : null}
         {showFees && details?.registrationFees?.length ? (
-          <div className="mx-auto mb-10 max-w-5xl">
+          <div className="mb-12">
             <SectionHeading
-              align="left"
-              eyebrow={t('participation')}
               title={t('fees')}
               subtitle={t('feesSubtitle')}
             />
-            <div className="mt-9 grid gap-4 sm:grid-cols-2">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {details.registrationFees.map((fee) => (
                 <Card key={fee.id ?? fee.code} className="academic-card py-0">
-                  <CardContent className="flex items-center justify-between gap-4 p-5 sm:p-6">
-                    <span className="flex items-center gap-3 font-medium">
-                      <Ticket className="h-5 w-5 shrink-0 text-accent" />
-                      {fee.label}
-                    </span>
-                    <strong className="whitespace-nowrap text-primary">
+                  <CardContent className="flex h-full flex-col justify-between gap-8 p-6 sm:p-7">
+                    <span className="text-lg leading-snug">{fee.label}</span>
+                    <strong className="font-display text-3xl leading-tight font-bold text-primary">
                       {fee.exempt
                         ? t('exempt')
                         : `${fee.amount} ${fee.currency}${
@@ -117,7 +112,7 @@ export default async function RegistrationPage({
                 </Card>
               ))}
             </div>
-            <div className="mt-8 grid gap-3 rounded-xl bg-muted/50 p-5 text-sm sm:grid-cols-2">
+            <div className="mt-8 grid gap-3 rounded-2xl bg-muted p-6 sm:grid-cols-2">
               {details.paymentProofRequired && (
                 <p className="flex gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -135,11 +130,12 @@ export default async function RegistrationPage({
         ) : null}
         {edition?.registrationEnabled ? (
           details?.registrationFees?.length ? (
-            <p className="text-center">
-              <Link href="/account" className="underline">
+            <Button asChild size="lg">
+              <Link href="/account">
                 {t('accountRegistration')}
+                <ArrowRight className="h-4 w-4" />
               </Link>
-            </p>
+            </Button>
           ) : (
             <RegistrationForm />
           )

@@ -37,16 +37,16 @@ export default async function SpeakersPage({
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
-      <div className="container py-12 md:py-20">
+      <div className="container section-pad">
         {!edition || speakers.length === 0 ? (
-          <p className="text-center text-muted-foreground">{t('empty')}</p>
+          <p className="text-lg text-muted-foreground">{t('empty')}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {speakers.map((speaker) => {
               const photo = getMediaVariant(speaker.photo, 'card')
               return (
-                <Card key={speaker.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="aspect-square relative bg-muted flex items-center justify-center">
+                <Card key={speaker.id} className="gap-0 overflow-hidden rounded-3xl py-0 shadow-none">
+                  <div className="aspect-[4/5] relative bg-field flex items-center justify-center">
                     {photo ? (
                       <Image
                         src={photo.url}
@@ -56,19 +56,19 @@ export default async function SpeakersPage({
                         className="object-cover"
                       />
                     ) : (
-                      <div className="text-6xl text-muted-foreground/30 font-bold">
+                      <div className="font-display text-8xl text-accent font-bold">
                         {speaker.name.charAt(0)}
                       </div>
                     )}
                     {speaker.isKeynote && (
-                      <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
+                      <Badge className="absolute top-4 right-4 bg-accent text-accent-foreground">
                         <Star className="w-3 h-3 mr-1 fill-current" />
                         {t('keynote')}
                       </Badge>
                     )}
                   </div>
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-1">{speaker.name}</h3>
+                    <h3 className="font-display text-xl font-semibold mb-1">{speaker.name}</h3>
                     {speaker.affiliation && (
                       <p className="text-sm text-muted-foreground mb-4">{speaker.affiliation}</p>
                     )}

@@ -10,13 +10,32 @@ export function toDateUTC(value: string): Date {
   return new Date(dateOnly ? `${value}T00:00:00Z` : value)
 }
 
+/** French writes the first of the month as "1er février"; Intl returns "1 février". */
+function ordinalFirst(text: string, locale: string): string {
+  return locale.startsWith('fr') ? text.replace(/\b1(?= \p{L})/gu, '1er') : text
+}
+
 export function formatDate(
   value: string | null | undefined,
   locale: string,
   options: Intl.DateTimeFormatOptions = {},
 ): string {
   if (!value) return ''
-  return toDateUTC(value).toLocaleDateString(locale, { ...options, timeZone: 'UTC' })
+  return ordinalFirst(
+    toDateUTC(value).toLocaleDateString(locale, { ...options, timeZone: 'UTC' }),
+    locale,
+  )
+}
+
+/** "20–21 mai 2027": shared month and year are written once. */
+export function formatDateRange(start: string, end: string, locale: string): string {
+  const format = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+  return ordinalFirst(format.formatRange(toDateUTC(start), toDateUTC(end)), locale)
 }
 
 /** Time zone of the conference venue (HEEC Marrakech). */

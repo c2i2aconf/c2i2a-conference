@@ -35,10 +35,10 @@ export async function Header() {
                 className="h-9 w-9 object-contain"
               />
             ) : (
-              <span className="font-display whitespace-nowrap text-xl font-bold tracking-tight text-primary">
+              <span className="font-display whitespace-nowrap text-2xl font-bold tracking-tight text-primary">
                 {settings?.siteName || BRAND_NAME}
                 {edition?.year ? (
-                  <span className="text-accent">’{String(edition.year).slice(-2)}</span>
+                  <span>’{String(edition.year).slice(-2)}</span>
                 ) : null}
               </span>
             )}

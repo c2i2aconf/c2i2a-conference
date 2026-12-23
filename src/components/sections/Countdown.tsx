@@ -44,25 +44,22 @@ export function Countdown({ target, tone = 'dark', calendarDay = false }: Countd
     { value: parts.seconds, label: t('seconds') },
   ]
 
+  const inverse = tone === 'dark'
+
   return (
-    <div className="flex items-stretch justify-center gap-3 sm:gap-6">
+    <div
+      className={`grid grid-cols-4 divide-x ${inverse ? 'divide-white/25 text-white' : 'divide-border'}`}
+    >
       {cells.map(({ value, label }) => (
-        <div
-          key={label}
-          className={
-            tone === 'dark'
-              ? 'flex min-w-[4.25rem] flex-col items-center rounded-xl border border-white/15 bg-white/5 px-3 py-3 backdrop-blur-sm sm:min-w-[5.5rem] sm:px-5 sm:py-4'
-              : 'flex min-w-[4.25rem] flex-col items-center rounded-xl border border-border bg-muted/40 px-3 py-3 sm:min-w-[5.5rem] sm:px-5 sm:py-4'
-          }
-        >
+        <div key={label} className="px-3 first:pl-0 last:pr-0 sm:px-6">
           <span
             suppressHydrationWarning
-            className={`font-display text-3xl font-bold tabular-nums sm:text-4xl ${tone === 'dark' ? 'text-white' : 'text-primary'}`}
+            className={`font-display block text-4xl leading-none font-bold tabular-nums sm:text-5xl lg:text-6xl ${inverse ? '' : 'text-primary'}`}
           >
             {String(value).padStart(2, '0')}
           </span>
           <span
-            className={`mt-1 text-[11px] font-medium uppercase tracking-widest ${tone === 'dark' ? 'text-white/60' : 'text-muted-foreground'}`}
+            className={`mt-2 block text-sm sm:text-base ${inverse ? 'text-white/85' : 'text-muted-foreground'}`}
           >
             {label}
           </span>

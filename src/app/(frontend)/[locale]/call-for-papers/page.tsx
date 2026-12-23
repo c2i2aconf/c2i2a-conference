@@ -1,9 +1,11 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { BookOpenCheck, ExternalLink, FileCheck2, Languages, ScrollText, Target } from 'lucide-react'
+import { BookOpenCheck, ExternalLink, FileCheck2, Languages, ScrollText } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { PageHero } from '@/components/sections/PageHero'
 import { SectionHeading } from '@/components/sections/SectionHeading'
+import { PointCloud } from '@/components/visual/PointCloud'
+import { TRACK_SHAPES } from '@/components/visual/shapes'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
@@ -47,115 +49,112 @@ export default async function CallForPapersPage({
   return (
     <>
       <PageHero title={t('title')} subtitle={edition?.theme || t('subtitle')} />
-      <div className="container space-y-20 section-pad">
-        {(edition?.centralQuestion || objectives.length > 0 || localSubmissionOpen || externalSubmissionUrl) && (
-          <section className="grid gap-8 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-              {edition?.centralQuestion && (
-                <figure className="rounded-2xl bg-primary p-7 text-primary-foreground shadow-lg">
-                  <figcaption className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                    {t('centralQuestion')}
-                  </figcaption>
-                  <blockquote className="font-display mt-3 text-xl leading-relaxed text-pretty sm:text-2xl">
-                    {edition.centralQuestion}
-                  </blockquote>
-                </figure>
+      {(edition?.centralQuestion || localSubmissionOpen || externalSubmissionUrl) && (
+        <section className="container pt-18 md:pt-28">
+          {edition?.centralQuestion && (
+            <figure>
+              <figcaption className="font-display text-xl font-semibold text-primary">
+                {t('centralQuestion')}
+              </figcaption>
+              <blockquote className="font-display mt-5 max-w-5xl text-[clamp(1.5rem,1rem+2.2vw,2.75rem)] leading-[1.18] font-medium tracking-tight text-pretty">
+                {edition.centralQuestion}
+              </blockquote>
+            </figure>
+          )}
+          {(localSubmissionOpen || externalSubmissionUrl) && (
+            <div className="mt-9 flex flex-wrap gap-3">
+              {externalSubmissionUrl ? (
+                <Button asChild size="lg">
+                  <a href={externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
+                    {t('submitCta')}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              ) : (
+                <Button asChild size="lg">
+                  <Link href="/submission">{t('submitCta')}</Link>
+                </Button>
               )}
-              {(localSubmissionOpen || externalSubmissionUrl) && (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {externalSubmissionUrl ? (
-                    <Button asChild size="lg">
-                      <a href={externalSubmissionUrl} target="_blank" rel="noopener noreferrer">
-                        {t('submitCta')}
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  ) : (
-                    <Button asChild size="lg">
-                      <Link href="/submission">{t('submitCta')}</Link>
-                    </Button>
-                  )}
-                  <Button asChild size="lg" variant="outline">
-                    <Link href="/dates">{t('datesCta')}</Link>
-                  </Button>
-                </div>
-              )}
+              <Button asChild size="lg" variant="outline">
+                <Link href="/dates">{t('datesCta')}</Link>
+              </Button>
             </div>
-            {objectives.length > 0 && (
-              <div className="lg:col-span-2">
-                <h2 className="flex items-center gap-2 text-lg font-bold">
-                  <Target className="h-5 w-5 text-accent" />
-                  {t('objectives')}
-                </h2>
-                <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-                  {objectives.map((objective) => (
-                    <li key={objective.id ?? objective.text} className="flex gap-2">
-                      <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                      {objective.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
-        )}
+          )}
+        </section>
+      )}
 
-        {axes.length > 0 && (
-          <section>
+      {objectives.length > 0 && (
+        <section className="container section-pad">
+          <SectionHeading title={t('objectives')} />
+          <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
+            {objectives.map((objective) => (
+              <li
+                key={objective.id ?? objective.text}
+                className="border-t py-6 text-lg leading-7 text-pretty"
+              >
+                {objective.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {axes.length > 0 && (
+        <section className="bg-field section-pad text-white">
+          <div className="container">
             <SectionHeading
-              align="left"
-              eyebrow={t('scope')}
+              inverse
               title={t('axes')}
               subtitle={t('axesCount', { count: axes.length })}
             />
-            <ol className="mt-10 grid gap-4 md:grid-cols-2">
+            <ol className="mt-12">
               {axes.map((axis, index) => (
-                <li key={axis.id}>
-                  <Card className="academic-card h-full border-t-4 border-t-primary py-0 transition-transform hover:-translate-y-0.5">
-                    <CardContent className="flex gap-4 p-5">
-                      <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                          {axis.code}
-                        </p>
-                        <h3 className="mt-1 font-semibold leading-snug">{axis.title}</h3>
-                        {axis.description && (
-                          <p className="mt-2 text-sm text-muted-foreground">{axis.description}</p>
-                        )}
-                        {axis.topics && axis.topics.length > 0 && (
-                          <ul aria-label={t('topics')} className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-accent">
-                            {axis.topics.map((topic) => (
-                              <li key={topic.id ?? topic.label}>{topic.label}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                <li
+                  key={axis.id}
+                  className="grid gap-x-12 gap-y-5 border-t border-white/25 py-10 lg:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1.1fr)] lg:py-12"
+                >
+                  <div className="-ml-3 h-32 w-40 lg:-mt-3 lg:h-40 lg:w-44">
+                    <PointCloud shape={TRACK_SHAPES[index % TRACK_SHAPES.length]} />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-2xl leading-snug font-semibold text-balance">
+                      {axis.title}
+                    </h3>
+                    {axis.description && (
+                      <p className="mt-3 leading-7 text-white/85">{axis.description}</p>
+                    )}
+                  </div>
+                  {axis.topics && axis.topics.length > 0 && (
+                    <ul
+                      aria-label={t('topics')}
+                      className="list-disc space-y-2 pl-5 leading-6 marker:text-accent"
+                    >
+                      {axis.topics.map((topic) => (
+                        <li key={topic.id ?? topic.label}>{topic.label}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ol>
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
         {details && (
-          <section>
+          <section className="container section-pad">
             <SectionHeading
-              align="left"
-              eyebrow={t('guidelines')}
               title={t('requirementsTitle')}
               subtitle={t('requirementsSubtitle')}
             />
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              <Card className="academic-card">
-                <CardContent className="p-7">
-                  <h3 className="flex items-center gap-3 text-xl font-bold">
-                    <Languages className="h-5 w-5 text-accent" />
+            <div className="mt-10 grid gap-5 lg:grid-cols-2">
+              <Card className="academic-card py-0">
+                <CardContent className="p-7 lg:p-9">
+                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                    <Languages className="h-6 w-6 shrink-0 text-primary" />
                     {t('contributions')}
                   </h3>
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
+                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
                     {details.contributionTypes?.map((item) => (
                       <li key={item.id ?? item.code}>{item.label}</li>
                     ))}
@@ -171,13 +170,13 @@ export default async function CallForPapersPage({
                 </CardContent>
               </Card>
 
-              <Card className="academic-card">
-                <CardContent className="p-7">
-                  <h3 className="flex items-center gap-3 text-xl font-bold">
-                    <FileCheck2 className="h-5 w-5 text-accent" />
+              <Card className="academic-card py-0">
+                <CardContent className="p-7 lg:p-9">
+                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                    <FileCheck2 className="h-6 w-6 shrink-0 text-primary" />
                     {t('format')}
                   </h3>
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
+                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
                     {details.extendedAbstractMinWords != null &&
                       details.extendedAbstractMaxWords != null && (
                         <li>
@@ -210,13 +209,13 @@ export default async function CallForPapersPage({
                 </CardContent>
               </Card>
 
-              <Card className="academic-card">
-                <CardContent className="p-7">
-                  <h3 className="flex items-center gap-3 text-xl font-bold">
-                    <BookOpenCheck className="h-5 w-5 text-accent" />
+              <Card className="academic-card py-0">
+                <CardContent className="p-7 lg:p-9">
+                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                    <BookOpenCheck className="h-6 w-6 shrink-0 text-primary" />
                     {t('review')}
                   </h3>
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
+                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
                     {details.reviewersPerSubmission != null && (
                       <li>{t('reviewers', { count: details.reviewersPerSubmission })}</li>
                     )}
@@ -229,13 +228,13 @@ export default async function CallForPapersPage({
                 </CardContent>
               </Card>
 
-              <Card className="academic-card">
-                <CardContent className="p-7">
-                  <h3 className="flex items-center gap-3 text-xl font-bold">
-                    <ScrollText className="h-5 w-5 text-accent" />
+              <Card className="academic-card py-0">
+                <CardContent className="p-7 lg:p-9">
+                  <h3 className="font-display flex items-center gap-3 text-2xl font-semibold">
+                    <ScrollText className="h-6 w-6 shrink-0 text-primary" />
                     {t('publication')}
                   </h3>
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
+                  <ul className="mt-5 list-disc space-y-2.5 pl-5 text-muted-foreground marker:text-primary">
                     {details.isbnProceedings && <li>{t('isbnProceedings')}</li>}
                     {details.partnerJournalSelection && <li>{t('partnerJournalSelection')}</li>}
                     {details.registrationRequired && <li>{t('registrationRequired')}</li>}
@@ -247,7 +246,6 @@ export default async function CallForPapersPage({
             </div>
           </section>
         )}
-      </div>
     </>
   )
 }

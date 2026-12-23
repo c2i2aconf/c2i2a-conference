@@ -19,7 +19,7 @@ export default async function ArchiveOpenGraphImage({
     <div
       style={{
         alignItems: 'center',
-        background: 'linear-gradient(135deg, #17213b, #2455a4)',
+        background: 'linear-gradient(180deg, #10249a, #2340b8 45%, #a5506f 70%, #e2794c 88%, #f2b45c)',
         color: 'white',
         display: 'flex',
         flexDirection: 'column',
@@ -30,7 +30,7 @@ export default async function ArchiveOpenGraphImage({
         width: '100%',
       }}
     >
-      <div style={{ color: '#e0b84b', fontSize: 32, letterSpacing: 8 }}>
+      <div style={{ color: '#ffc94d', fontSize: 32, letterSpacing: 8 }}>
         {settings?.siteName} · ARCHIVE
       </div>
       <div style={{ fontSize: 96, fontWeight: 800, marginTop: 28 }}>{edition?.title || year}</div>

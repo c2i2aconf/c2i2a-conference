@@ -106,11 +106,11 @@ export default async function ArchiveYearPage({ params }: Props) {
         </section>
 
         {importantDates.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={tArchive('importantDates')} />
+          <section className="mb-24">
+            <SectionHeading  title={tArchive('importantDates')} />
             <div className="mt-9 grid gap-4 md:grid-cols-3">
               {importantDates.map((item) => (
-                <Card key={item.id} className="academic-card border-t-4 border-t-accent">
+                <Card key={item.id} className="academic-card">
                   <CardContent className="p-5">
                     <p className="font-semibold">{item.label}</p>
                     <p className="mt-2 text-sm text-muted-foreground">
@@ -140,8 +140,8 @@ export default async function ArchiveYearPage({ params }: Props) {
 
         {/* Program */}
         {sessions.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={t('program')} />
+          <section className="mb-24">
+            <SectionHeading  title={t('program')} />
             <div className="mt-9">
               <ProgramSchedule sessions={toScheduleSessions(sessions)} />
             </div>
@@ -150,8 +150,8 @@ export default async function ArchiveYearPage({ params }: Props) {
 
         {/* Speakers */}
         {speakers.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={t('speakers')} />
+          <section className="mb-24">
+            <SectionHeading  title={t('speakers')} />
             <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
               {speakers.map((speaker) => {
                 const photo = getMediaVariant(speaker.photo, 'card')
@@ -186,8 +186,8 @@ export default async function ArchiveYearPage({ params }: Props) {
         )}
 
         {sponsors.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={t('sponsors')} />
+          <section className="mb-24">
+            <SectionHeading  title={t('sponsors')} />
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sponsors.map((sponsor) => (
                 <Card key={sponsor.id} className="academic-card">
@@ -204,8 +204,8 @@ export default async function ArchiveYearPage({ params }: Props) {
         )}
 
         {committees.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={t('committees')} />
+          <section className="mb-24">
+            <SectionHeading  title={t('committees')} />
             <div className="mt-9 grid gap-8 lg:grid-cols-2">
               {committees.map((committee) => (
                 <Card key={committee.id} className="academic-card">
@@ -235,8 +235,8 @@ export default async function ArchiveYearPage({ params }: Props) {
 
         {/* Gallery */}
         {gallery.length > 0 && (
-          <section className="mb-24 border-t pt-16">
-            <SectionHeading align="left" title={t('gallery')} />
+          <section className="mb-24">
+            <SectionHeading  title={t('gallery')} />
             <div className="mt-9 columns-2 gap-4 space-y-4 md:columns-3 lg:columns-4">
               {gallery.map((item) => {
                 const image = getMediaVariant(item.image, 'card')

@@ -172,7 +172,7 @@ export default async function AccountPage({
     <>
       <PageHero title={t('accountTitle')} subtitle={`${t('signedInAs')} ${user.email}`} />
 
-      <section className="container space-y-8 py-16 md:py-24">
+      <section className="container section-pad">
         <div className="mx-auto max-w-3xl space-y-8">
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">

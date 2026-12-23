@@ -61,6 +61,7 @@
     "aboutTitle": "À propos du colloque",
     "aboutCta": "Descriptif complet",
     "keyDatesTitle": "Dates clés",
+    "daysLeft": "{count, plural, =1 {jour} other {jours}}",
     "keyDatesSubtitle": "Les échéances à retenir pour cette édition",
     "speakersTitle": "Intervenants",
     "speakersSubtitle": "Les experts qui marqueront cette édition",
@@ -306,6 +307,7 @@
   "about": {
     "title": "Descriptif du colloque",
     "empty": "Le descriptif de cette édition sera publié prochainement.",
+    "contents": "Sur cette page",
     "poster": "Affiche officielle"
   },
   "access": {
