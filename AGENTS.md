@@ -20,7 +20,7 @@ Conference website for **C2I2A** (HEEC Marrakech). Multi-edition (yearly archive
 - **Proxy** (`src/proxy.ts`) handles locale routing and excludes `admin|api|graphql|graphql-playground|internal|_next|_vercel|static` and file paths. Keep those exclusions when editing the matcher.
 - **Private uploads**: submissions and CMS media use the private Vercel Blob adapter in `src/lib/private-vercel-blob.ts`. Submission PDFs are limited to 4 MB and must remain behind Payload access checks.
 - **Production origin**: use `getServerURL()` from `src/lib/server-url.ts`; never derive auth or email links from request-controlled origin headers.
-- **Styling**: Tailwind v4 CSS-first; theme tokens in `src/app/(frontend)/globals.css` (HEEC royal blue primary + Moroccan gold accent, dark mode via `.dark`). shadcn components go in `src/components/ui/` (`components.json` already configured).
+- **Styling**: Tailwind v4 CSS-first; theme tokens in `src/app/(frontend)/globals.css` (HEEC royal blue primary + Marrakech ochre + gold accent, dark mode via `.dark`). shadcn components go in `src/components/ui/` (`components.json` already configured).
 - **DB not always available in dev**: public pages must degrade gracefully when `DATABASE_URL` is a placeholder (see try/catch in `[locale]/page.tsx`).
 
 ## Gotchas

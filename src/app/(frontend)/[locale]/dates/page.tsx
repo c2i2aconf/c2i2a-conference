@@ -49,7 +49,7 @@ export default async function DatesPage({ params }: { params: Promise<{ locale: 
                   className={cn(
                     'reveal grid items-center gap-x-8 gap-y-3 py-7 sm:grid-cols-[15rem_minmax(0,1fr)_auto] lg:grid-cols-[22rem_minmax(0,1fr)_auto]',
                     isNext
-                      ? '-mx-4 rounded-3xl bg-accent px-4 text-night sm:-mx-8 sm:px-8 sm:py-10'
+                      ? '-mx-4 rounded-3xl bg-accent px-4 text-night sm:py-10'
                       : 'border-b',
                   )}
                 >

@@ -36,8 +36,15 @@ export function TrackExplorer({ tracks }: { tracks: Track[] }) {
                   id={`track-${track.id}`}
                   aria-expanded={isOpen}
                   aria-controls={`track-panel-${track.id}`}
-                  onClick={() => setOpen(isOpen ? -1 : index)}
-                  onPointerEnter={(event) => event.pointerType === 'mouse' && setPreview(index)}
+                  onClick={() => {
+                    setPreview(null)
+                    setOpen(isOpen ? -1 : index)
+                  }}
+                  onPointerMove={(event) => {
+                    // Only a real move: rows also slide under a resting pointer when one opens.
+                    const moved = event.movementX !== 0 || event.movementY !== 0
+                    if (event.pointerType === 'mouse' && moved) setPreview(index)
+                  }}
                   onPointerLeave={() => setPreview(null)}
                   className={cn(
                     'font-display flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left text-xl leading-snug font-medium text-balance transition-colors sm:text-2xl lg:py-6',

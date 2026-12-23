@@ -34,7 +34,7 @@ export default async function AccessPage({ params }: { params: Promise<{ locale:
       <PageHero title={t('title')} subtitle={t('subtitle')} />
 
       <section className="container section-pad">
-        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <Reveal>
             <Card className="h-full">
               <CardContent className="space-y-6 p-8">

@@ -99,7 +99,7 @@ export default async function HomePage({ params }: Props) {
       {/* ── Hero ─────────────────────────────────────────────────── */}
       <section
         data-hero
-        className="bg-dusk relative isolate flex min-h-[max(100svh,46rem)] flex-col overflow-hidden pt-28 pb-10 text-white md:pt-32 lg:pb-14"
+        className="bg-dusk relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden pt-28 pb-10 text-white md:pt-32 lg:pb-14"
       >
         {heroImage && (
           <>
@@ -138,7 +138,7 @@ export default async function HomePage({ params }: Props) {
             <span className="hero-rise block">
               <span
                 id="hero-wordmark"
-                className="font-display inline-block text-[38vw] leading-[0.8] font-bold tracking-[-0.045em] whitespace-nowrap sm:text-[min(23.5vw,48svh)]"
+                className="font-display inline-block text-[36.5vw] leading-[0.8] font-bold tracking-[-0.045em] whitespace-nowrap sm:text-[min(23.5vw,38svh)]"
               >
                 {/* Two lines on phones, so the letters stay monumental */}
                 {brand.replace(/’\d+$/, '')}
@@ -154,7 +154,7 @@ export default async function HomePage({ params }: Props) {
           className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-night via-night/70 to-transparent"
         />
 
-        <div className="hero-in container mt-[clamp(5rem,17svh,11rem)] grid items-end gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="hero-in container mt-[clamp(4.5rem,13svh,11rem)] grid items-end gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <p className="font-display max-w-2xl text-xl leading-snug font-medium text-pretty sm:text-2xl">
               {edition?.theme ?? t('metadata.description')}

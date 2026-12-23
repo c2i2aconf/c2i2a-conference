@@ -26,9 +26,11 @@ Artificielle et ses Applications), organized by **HEEC Marrakech** — a site th
 ## 2 · Design language
 
 - **Brand**: HEEC deep royal blue (primary) + warm Moroccan gold (accent).
-- **Typography**: Inter (body) + Space Grotesk (display).
-- **Tone**: clean, academic, premium. Generous whitespace, eyebrow labels, gold
-  dividers, subtle scroll-reveal motion. **No zellige/ethnic pattern motifs** —
+- **Signature**: the Atlas at dusk as a live point scan (`src/components/visual/AtlasTerrain.tsx`)
+  and point-cloud drawings (`PointCloud.tsx`, `shapes.ts`). Marrakech ochre supports the blue.
+- **Typography**: Funnel Sans (body) + Funnel Display (display).
+- **Tone**: clean, academic, premium. Generous whitespace, full-bleed colour fields, very
+  large type, subtle scroll-driven motion. **No zellige/ethnic pattern motifs** —
   the identity is institutional, not folkloric.
 - **Dark mode** supported throughout (`.dark` tokens in `globals.css`).
 

@@ -38,7 +38,7 @@ export default async function ContactPage({
       <PageHero title={t('title')} subtitle={t('subtitle')} />
 
       <section className="container section-pad">
-        <div className={`mx-auto grid max-w-4xl gap-6 sm:grid-cols-2 ${phone ? '' : 'lg:grid-cols-3'}`}>
+        <div className={`grid gap-5 sm:grid-cols-2 ${phone ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
           <Reveal>
             {email ? (
               <a href={`mailto:${email}`} className="block h-full">

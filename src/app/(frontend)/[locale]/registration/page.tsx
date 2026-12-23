@@ -135,7 +135,7 @@ export default async function RegistrationPage({
         ) : null}
         {edition?.registrationEnabled ? (
           details?.registrationFees?.length ? (
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="h-auto min-h-12 py-3 whitespace-normal">
               <Link href="/account">
                 {t('accountRegistration')}
                 <ArrowRight className="h-4 w-4" />

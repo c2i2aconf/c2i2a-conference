@@ -37,7 +37,7 @@ export default async function ArchiveIndexPage({
   return (
     <>
       <PageHero title={t('title')} subtitle={t('subtitle')} />
-      <div className="container section-pad max-w-6xl">
+      <div className="container section-pad">
         {archives.length === 0 ? (
           <p className="text-center text-muted-foreground">{t('empty')}</p>
         ) : (
